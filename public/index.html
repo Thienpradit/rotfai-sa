@@ -2952,7 +2952,7 @@ $('guestReg').onclick=$('guestReg2').onclick=()=>{acctTab='register';openAccount
 let sheetRender=null;
 function openSheet(title,fn){sheetRender=fn;$('sheet').classList.remove('lux');$('sheetTitle').textContent=title;fn($('sheetBody'));$('sheet').classList.remove('hidden');const pn=$('sheet').querySelector('.panel');if(pn)pn.scrollTop=0}
 function refreshSheet(){if(sheetRender&&!$('sheet').classList.contains('hidden'))sheetRender($('sheetBody'))}
-$('sheetClose').onclick=()=>{$('sheet').classList.add('hidden');if(NET&&state==='lobby')netLeave();showBest();renderSkins()};
+$('sheetClose').onclick=()=>{$('sheet').classList.add('hidden');if(NET&&(state==='lobby'||NET.cup==='ffa'&&!NET.spec&&!player))netLeave();showBest();renderSkins()};
 let shopTab='deal';
 const SHOP_TABS=[['deal','⭐ วันนี้'],['loco','🚂 หัวจักร'],['wagon','🚃 ตู้รถ'],['smoke','💨 ควัน'],['skin','🎨 สี'],['kfx','🎆 กำจัด'],['horn','📯 หวูด'],['title','🏷️ ฉายา']];
 const SHOP_NOTE={loco:'แตะที่หัวจักรเพื่อดูรูปใหญ่และรายละเอียด · ความเร็วเท่ากันทุกหัว · หัวที่ดีกว่า: เก็บพลอยไกลขึ้น 🧲, ระเบิดใช้ได้นานขึ้น {B}, ร่างทองนานขึ้น {G}, พลังเร่งเก็บได้มากขึ้น 💎',wagon:'เปลี่ยนหน้าตาตู้ทุกตู้ในขบวน · ออนไลน์คนอื่นเห็นด้วย',kfx:'เอฟเฟกต์ตอนคุณกำจัดศัตรู · ออนไลน์คนอื่นเห็นด้วย',horn:'แตะที่หวูดเพื่อดูภาพจำลอง รัศมี และเทียบทุกแบบ · หวูดไอน้ำที่ติดมากับเกมมีแค่เสียง · หวูดที่ซื้อ: กดปุ่ม 📯 (หรือ H) บอทในวงจะหนีออกด้านข้าง ผู้เล่นจริงในวงช้าลง 🐌 (ใช้ได้ทุก 8 วิ) · หวูดแพงขึ้น = ไล่ได้วงกว้างขึ้น + ศัตรูหนีนานขึ้น · ออนไลน์คนใกล้ ๆ ได้ยินด้วย',title:'ฉายาโชว์เหนือชื่อรถไฟ · ได้จากร้าน เหรียญตรา และรางวัลจบฤดูกาล',smoke:'ของพิเศษบางชิ้นขายเฉพาะวันในแท็บ ⭐ วันนี้'};
@@ -3477,8 +3477,8 @@ function cupResult(m){const rk=m.rank||[],med=['🥇','🥈','🥉'];
   openSheet(m.win?'🏆 '+m.win.name+' ชนะ!':'🏁 จบรอบ',b=>{b.innerHTML=`<div class="bkchamp" style="text-align:center">${m.win?'🏆 '+escH(m.win.name):'ไม่มีผู้ชนะ'}</div>
     <div class="help" style="margin:0 0 6px">${m.win&&m.win.id===NET?.id?'🎉 คุณคือผู้ชนะ!':'ผู้รอดคนสุดท้าย'}</div>
     ${rk.map(r=>`<div class="cuprk${r.id===(NET&&NET.id)?' me':''}"><span>${med[r.p-1]||r.p+'.'} ${escH(r.name)}</span><span>💀 ${r.kills} · ยาว ${r.len}</span></div>`).join('')}
-    <div class="help" style="margin-top:8px">กลับไปห้องรอแล้ว (ชนกันไม่ตาย) · รอแอดมินเริ่มรอบใหม่</div><button class="btn cup" id="crOk">ตกลง</button>`;
-    b.querySelector('#crOk').onclick=()=>$('sheet').classList.add('hidden')});
+    <button class="btn cup" id="crOk" style="margin-top:10px">ตกลง</button>`;
+    b.querySelector('#crOk').onclick=()=>{$('sheet').classList.add('hidden');if(NET&&NET.cup==='ffa'&&!NET.spec)netLeave()}});
   try{audioInit();bossSfx('fanfare')}catch(e){}}
 // ===== 👁 ดูผู้เล่นที่เหลือ (ตายแล้วในห้องแข่ง / ผู้ควบคุม / ดูนัด 2v2) — กด ◀ ▶ (หรือ ← →) เปลี่ยนคน =====
 const SPEC={on:false,id:null};
@@ -3587,7 +3587,7 @@ function netMsg(m){
       setTimeout(()=>openSheet('⏱ หมดเวลากดพร้อม',b=>{b.innerHTML=`<div class="help" style="font-size:15px;margin:6px 0 12px">คุณไม่ได้กด <b>✋ พร้อม</b> ก่อนหมดเวลานับถอยหลัง เลยถูกเชิญออกจากห้อง 2v2 และให้บอทเล่นแทน<br><br>อยากเล่นอีก เข้าห้อง 2v2 ใหม่ได้เลย แล้วกดพร้อมก่อนหมดเวลานะ</div><button class="btn team" id="kOk">ตกลง</button>`;b.querySelector('#kOk').onclick=()=>$('sheet').classList.add('hidden')}),120);break}
     case'left':{worms=worms.filter(o=>o.netId!==m.id);NET.players.delete(m.id);refreshSheet();break}
     case'end':netEnd(m);break;
-    case'cupEnd':{NET.phase='wait';specOff();NET.timeLeft=NET.timeLeft||0;if(!NET.spec){worms=worms.filter(w=>w.isRemote);netSpawnMe();player.ghost=player.safe=1}else specOn();cupResult(m);cupHudTick();break}
+    case'cupEnd':{NET.phase='wait';specOff();if(NET.spec)specOn();else{player=null;worms=worms.filter(w=>w.isRemote);bb.classList.add('hidden');$('bomb').classList.add('hidden');$('horn').classList.add('hidden')}cupResult(m);cupHudTick();break}   // จบรอบ: ผู้เข้าแข่งดูผลแล้วกดตกลง = ออกจากห้อง (เจ้าของสั่ง 30 พ.ย. 21:39 ไม่ต้องเล่นต่อ) · ผู้ควบคุมอยู่ต่อ
     case'cupClosed':{const n=NET;NET=null;netBye(n.ws);worms=worms.filter(w=>!w.isRemote&&!w.isBot);specOff();toMenu();announce('🏁 แอดมินปิดห้องแข่งแล้ว');break}
     case'cupAdm':NET.admin=true;cupUI();break;
   }

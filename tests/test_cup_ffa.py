@@ -68,8 +68,9 @@ async def main():
         await P[1].evaluate("player.die(null);0");await P[2].wait_for_function("document.getElementById('sheetTitle').textContent.includes('มานี')",timeout=8000)
         txt=await P[2].inner_text('#sheetBody');check('คุณคือผู้ชนะ' in txt,'มานี: คุณคือผู้ชนะ')
         txt=await P[0].inner_text('#sheetBody');check('มานี' in txt and 'สมหญิง' in txt,'สมชายเห็นผลอันดับ')
-        r=await P[0].evaluate("[NET.phase,player&&player.alive,SPEC.on,prof.coins,prof.rp]")
-        check(r[0]=='wait' and r[1] and not r[2],'จบรอบ → กลับห้องรอ เกิดใหม่ (ชนไม่ตาย) '+str(r))
+        r=await P[0].evaluate("[NET.phase,!!player,SPEC.on,prof.coins,prof.rp]")
+        check(r[0]=='wait' and not r[1] and not r[2],'จบรอบ → ดูผล (ไม่เกิดใหม่เล่นต่อ) '+str(r))
+        await P[0].click('#crOk');await P[0].wait_for_function("state==='menu'&&!NET",timeout=5000);check(True,'กดตกลง → ออกจากห้องแข่ง กลับหน้าแรก')
         check([r[3],r[4]]==coins0,'ห้องแข่งไม่ได้เหรียญ/RP')
         # แอดมินปิดห้อง → ทุกคนกลับหน้าแรก
         await A.evaluate("netSend({t:'cupClose',k:'ffa'});0");await P[2].wait_for_function("state==='menu'&&!NET",timeout=5000)
