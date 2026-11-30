@@ -196,6 +196,7 @@ body.stageOn #ann.low,body.stageOn #bossWarn,body.stageOn #bossDown{top:calc(94p
 @keyframes kbPop{0%{opacity:0;transform:translateX(-50%) scale(.3)}10%{opacity:.92;transform:translateX(-50%) scale(1.15)}18%{transform:translateX(-50%) scale(.95)}24%{transform:translateX(-50%) scale(1)}82%{opacity:.92;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.9) translateY(-8px)}}
 body.stageOn #killBadge{top:calc(140px + env(safe-area-inset-top))}
 body.vsOn #ann.low,body.vsOn #bossWarn,body.vsOn #bossDown{top:calc(124px + env(safe-area-inset-top))}
+body.cupOn #ann.low,body.cupOn #killBadge{top:calc(62px + env(safe-area-inset-top))}
 @media (max-width:520px),(max-height:500px){body.vsOn #ann.low,body.vsOn #bossWarn,body.vsOn #bossDown{top:calc(98px + env(safe-area-inset-top))}}
 /* 2v2: ไม่มีตารางอันดับขวาบน → ป้ายกำจัดไปอยู่มุมขวาบน ไม่ทับรถไฟกลางจอ (แนวตั้งยังอยู่ใต้มินิแมปตามเดิม) */
 @media (orientation:landscape),(min-width:601px){body.vsOn #killBadge{left:auto;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));transform:none;transform-origin:right center}body.vsOn #killBadge.pop{animation-name:kbPopR}}
@@ -314,6 +315,21 @@ input.locked{opacity:.75;border-color:#7cfc9a}
 .card .skins::-webkit-scrollbar{display:none}.card .skin{flex:0 0 32px}
 #rankMenu .rankbox{margin-top:12px}
 @media (max-height:720px){#menu h1{font-size:32px}#menu .sub{margin-bottom:8px}.btn.play{padding:8px 10px 7px}.btn.play .bt{font-size:16px}}
+.btn.cup{background:linear-gradient(135deg,#ffd23f,#e08a00);color:#3a2200;box-shadow:0 4px 0 #8a5a00}.btn.cup small{color:#5a3a00;opacity:.9}
+#specBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(58px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;gap:8px;background:rgba(12,16,40,.82);border:2px solid #ffd23f;border-radius:16px;padding:5px 6px;font-family:Mitr,sans-serif;color:#fff;max-width:94vw}
+#specBar button{width:46px;height:46px;border-radius:12px;border:0;background:#ffd23f;color:#3a2200;font-size:20px;font-weight:700;cursor:pointer;flex:none}
+#specTx{min-width:150px;max-width:56vw;text-align:center;font-size:14px;line-height:1.25}#specTx b{display:block;font-size:17px;color:#ffd23f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#specTx small{color:#c5cbef;font-size:11.5px}
+#cupHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));z-index:6;background:rgba(12,16,40,.78);border:2px solid #ffd23f;border-radius:14px;padding:5px 14px;font-family:Mitr,sans-serif;color:#fff;font-size:14px;text-align:center;pointer-events:none;max-width:60vw;line-height:1.3}
+#cupHud b{color:#ffd23f}#cupHud small{display:block;color:#c5cbef;font-size:11px}
+#cupAdm{position:fixed;right:10px;top:calc(50% - 40px);z-index:7;display:flex;flex-direction:column;gap:6px}
+#cupAdm button{border:2px solid #ffd23f;background:rgba(40,30,0,.85);color:#ffd23f;font:600 14px Mitr,sans-serif;border-radius:12px;padding:8px 12px;cursor:pointer}
+.cupc{background:#1a2150;border:2px solid #2c3672;border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left}.cupc h3{margin:0 0 4px;font-size:17px}.cupc .cst{font-size:13px;color:#c5cbef;margin-bottom:6px}.cupc .btn{margin:6px 0 0}
+.cupadm{border:1px dashed #ffd23f;border-radius:10px;padding:6px 8px;margin-top:8px}.cupadm b{color:#ffd23f;font-size:12px}
+.bkchips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.bkchips span{background:#232c66;border-radius:10px;padding:3px 8px;font-size:13px}.bkchips span.me{background:#ffd23f;color:#3a2200}.bkchips span.off{opacity:.5}
+.bkm{background:#151b44;border:1px solid #2c3672;border-radius:12px;padding:7px 9px;margin:5px 0;font-size:13.5px;text-align:left}.bkm.me{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f inset}.bkm .vs{color:#8891c4;margin:0 4px}.bkm .w{color:#7cfc9a}.bkm .l{opacity:.45;text-decoration:line-through}.bkm .st{float:right;font-size:12px;color:#c5cbef}.bkm button{float:right;margin-left:6px;border:0;border-radius:8px;background:#4da3ff;color:#fff;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer}
+.bkr{font-weight:600;color:#ffd23f;margin:10px 0 2px;text-align:left}.bkchamp{font-size:20px;color:#ffd23f;margin:8px 0;font-family:Chonburi,Mitr,serif}
+.cupname{font-size:26px;font-weight:700;color:#ffd23f;margin:8px 0;word-break:break-all}
+.cuprk{display:flex;justify-content:space-between;padding:5px 8px;border-radius:9px;margin:3px 0;background:#151b44;font-size:14px}.cuprk.me{background:#3a3000;border:1px solid #ffd23f}
 .btn.adv{background:linear-gradient(135deg,#2bb673,#1c7f9c);color:#fff}.stg3{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stc{background:#1a2150;border:2px solid #2c3672;border-radius:14px;padding:9px 10px;text-align:left;cursor:pointer;position:relative}.stc b{font-size:15px;display:block}.stc small{color:#aab2e0;font-size:12px;display:block;line-height:1.35}.stc .sstars{color:#ffd23f;font-size:15px;letter-spacing:1px}.stc.lock{opacity:.45;cursor:default}.stc.cur{border-color:#7cfc9a}.chap{margin:12px 2px 6px;font-weight:600;color:#cfd6ff}
 .btn.play{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px 9px;margin-top:8px}
 .btn.play .bt{font-size:17px;line-height:1.25}
@@ -452,6 +468,7 @@ body.sideL #snd.nofs{right:calc(60px + env(safe-area-inset-right))}
     <div class="lbl" style="margin-top:12px">เลือกโหมด</div>
     <button class="btn play" id="playInf"><span class="bt">🌍 เล่นออนไลน์</span><small>🟢 Easy · 🔵 Normal · 🔴 Hard</small></button>
     <button class="btn team play" id="playOnline"><span class="bt">🌐 2v2 กับเพื่อน</span><small>สร้างห้องแข่งทีม · คนไม่ครบเติมบอทให้</small></button>
+    <button class="btn cup play" id="playCup"><span class="bt">🏆 ห้องแข่งขัน</span><small>ทุกคนสู้กัน · สายแข่ง 2v2 · แอดมินเปิดห้อง</small></button>
     <button class="btn adv play" id="playAdv"><span class="bt">🗺️ ผจญภัย (เล่นคนเดียว)</span><small id="advSub">30 ด่าน · ❤️ 3 ชีวิต · สิ่งกีดขวาง · ไม่นับสถิติ/แรงก์</small></button>
     <div id="rankMenu"></div>
     <div class="row4 four">
@@ -499,6 +516,9 @@ body.sideL #snd.nofs{right:calc(60px + env(safe-area-inset-right))}
 <div id="advBar" class="hidden"><button id="advPause" class="ibtn" title="หยุด (P)">⏸</button><button id="advExit" class="ibtn" title="ออกจากด่าน">🚪</button></div>
 <div id="pauseOv" class="hidden"><div class="pbox"><h2 id="pTitle">⏸ หยุดชั่วคราว</h2><div class="help" id="pInfo"></div>
   <button class="btn play" id="pResume">▶ เล่นต่อ</button><button class="btn alt" id="pRetry">🔄 เริ่มด่านนี้ใหม่</button><button class="btn alt" id="pQuit">🚪 ออกจากด่าน</button></div></div>
+<div id="specBar" class="hidden"><button id="specL" aria-label="คนก่อนหน้า">◀</button><div id="specTx"></div><button id="specR" aria-label="คนถัดไป">▶</button></div>
+<div id="cupHud" class="hidden"></div>
+<div id="cupAdm" class="hidden"><button id="cupGo">▶ เริ่มแข่ง</button><button id="cupStopB">⏹ หยุดรอบนี้</button></div>
 <div id="coopBar" class="hidden"><span id="coopMode" class="hidden"></span><button id="coopInv">📤 ชวนเพื่อน</button><button id="coopExit">🚪 ออก</button></div>
 <div id="ann"></div><div id="bossWarn">☠ บอสยักษ์มาแล้ว ☠</div><div id="bossDown"></div><div id="gjBig"></div>
 <div id="invTip" class="hidden"><div class="it1">📨 <b></b> ชวนคุณเล่น ⚔️ 2v2</div><div class="it2"></div><div class="ib"><button id="invYes">⚔️ เข้าร่วม</button><button id="invNo">✕</button></div><div class="bar"></div></div><div id="kby" class="hidden"><div class="h">💀 คุณโดนกำจัดโดย</div><div class="n"></div><div class="tt"></div><div><div class="say"></div></div><div class="cd"></div></div><div id="killBadge" class="hidden"><img alt=""><div><div class="kt"></div><div class="ks"></div></div></div><div id="resetBar" class="hidden"><span id="resetTxt"></span><button id="resetNow">โหลดใหม่ตอนนี้</button></div>
@@ -1003,7 +1023,7 @@ function prizeTableHTML(n,pos){const f=prizeScale(n),rows=[[1,1,'🥇 ที่ 
     ${ACCT.mode==='acct'?`<div class="przme">${pos>=1?`ถ้าจบตอนนี้ คุณอยู่อันดับที่ <b>${pos}</b> → ได้ <b>${mine.toLocaleString()} 🪙</b>`:'เล่นให้มี RP ในเดือนนี้ก่อน ถึงจะติดอันดับรับรางวัล'}</div>`:'<div class="przme">เข้าสู่ระบบ (ลงทะเบียน) ถึงจะติดอันดับรับรางวัลได้</div>'}
     <small>+ ฉายาประจำฤดูกาลตามขั้นแรงก์ · ขึ้นเดือนใหม่ RP ลดเหลือครึ่งหนึ่ง</small></div>`}
 function deathPenalty(score){const t=rankOf(prof.rp).t;return t>=1&&score<rpNeed(t)?rpLoss(t):0}
-function addRP(n){if(!n)return;const b=rankOf(prof.rp);prof.rp=Math.max(0,prof.rp+n);prof.onrp=Math.min(prof.rp,Math.max(0,(prof.onrp||0)+n));/* onrp = RP ออนไลน์ (ตารางอันดับ/รางวัลจบเดือน) */roundRP+=n;profDirty=true;const a=rankOf(prof.rp);
+function addRP(n){if(!n||(NET&&NET.cup))return;const b=rankOf(prof.rp);prof.rp=Math.max(0,prof.rp+n);prof.onrp=Math.min(prof.rp,Math.max(0,(prof.onrp||0)+n));/* onrp = RP ออนไลน์ (ตารางอันดับ/รางวัลจบเดือน) */roundRP+=n;profDirty=true;const a=rankOf(prof.rp);
   if(player)player.rk=a.code;
   if(a.code>b.code){announce('🎉 เลื่อนแรงก์เป็น '+a.ic+' '+a.name+'!');sfx('gold')}else if(a.code<b.code)announce('📉 แรงก์ตกเป็น '+a.ic+' '+a.name)}
 function rankHTML(earn){const r=rankOf(prof.rp);
@@ -1362,7 +1382,7 @@ const ONLINE_DIFF='normal',FFA_MAX=40;
 let OD='normal';try{OD=localStorage.getItem('trainOD')||'normal';if(!['easy','normal','hard'].includes(OD))OD='normal'}catch(e){}
 const HARD_MUL=1.3,OMODE={easy:{ic:'🟢',n:'Easy',col:'#3ddc84'},normal:{ic:'🔵',n:'Normal',col:'#4da3ff'},hard:{ic:'🔴',n:'Hard',col:'#ff5e5e'}};
 const onDiff=()=>{try{return NET&&NET.ffa?(NET.diff||'normal'):null}catch(e){return null}};   // โหมดของโลกออนไลน์ที่อยู่ตอนนี้ (null = ไม่ได้อยู่โลกออนไลน์)
-const noReward=()=>onDiff()==='easy';   // โหมดออนไลน์: ความยากบอทล็อกไว้ที่ Normal, โลกละ 40 ขบวน (คนจริง + บอท)
+const noReward=()=>onDiff()==='easy'||!!(NET&&NET.cup);   // 🏆 ห้องแข่งขันไม่นับเหรียญ/แรงก์/สถิติ   // โหมดออนไลน์: ความยากบอทล็อกไว้ที่ Normal, โลกละ 40 ขบวน (คนจริง + บอท)
 const netOn=()=>{try{return NET}catch(e){return null}};   // ปลอดภัยแม้เรียกก่อนประกาศ NET ตอนเริ่มเกม
 const D=()=>STAGE_D||DIFF[netOn()?(onDiff()||ONLINE_DIFF):diff];
 const bestKey=()=>{const n=netOn();return n&&n.ffa?'online':diff};
@@ -1439,7 +1459,8 @@ function bossDown(name,me){const e=$('bossDown'),esc=t=>String(t).replace(/[<>&]
   e.classList.remove('go');void e.offsetWidth;e.classList.add('go');$('bossWarn').classList.remove('go');if(me)sfx('coin')}
 function bossWarn(){const e=$('bossWarn');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}   // บอสโผล่: ตัวหนังสือแดงบนสุดกะพริบ 2 ที (เจ้าของสั่ง 6 พ.ย. 22:55)
 let annT=null;function announce(m){const a=$('ann');a.classList.toggle('low',state==='play'||state==='dead');a.innerHTML=iconize(String(m).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]));a.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>a.classList.remove('show'),3000)}
-function calcAR(){const tl=NET?NET.timeLeft:timeLeft;if(mode==='time'||mode==='online'){const S=mode==='online'?(NET&&NET.shrink||120):150;if(tl<S)return WR*(.3+.7*Math.max(0,tl)/S)}return WR}
+function calcAR(){if(NET&&NET.cup==='ffa'){const S=NET.shrink||300;return NET.phase==='play'&&NET.timeLeft<S?WR*(.15+.85*Math.max(0,NET.timeLeft)/S):WR}
+  const tl=NET?NET.timeLeft:timeLeft;if(mode==='time'||mode==='online'){const S=mode==='online'?(NET&&NET.shrink||120):150;if(tl<S)return WR*(.3+.7*Math.max(0,tl)/S)}return WR}
 
 // =====================================================================
 //  train class
@@ -1483,7 +1504,9 @@ class Worm{
     else if(OBST.length&&!this.tun&&!(this.ghost>0)&&obstHit(h.x,h.y,r*.5)){if(this.isP)texts.push({x:h.x,y:h.y-40,txt:'💥 ชนสิ่งกีดขวาง!',t:1.6,c:'#ff5e5e'});this.die(null)}
   }
   die(killer){
-    if(!this.alive)return;this.alive=false;
+    if(!this.alive)return;
+    if(this.isP&&cupWaitNow()){const P=this.pts[0];texts.push({x:P.x,y:P.y-40,txt:'🛡️ ห้องรอ ชนไม่ตาย',t:1.4,c:'#9be7ff'});netSpawnMe();player.ghost=player.safe=1.5;return}   // 🏆 ห้องรอ: ชน/ออกนอกวง = ย้ายที่ใหม่ ไม่ตาย
+    this.alive=false;
     if(this.isRemote)return;
     const m=this.mass*.8,cnt=Math.max(6,Math.min(160,Math.floor(this.pts.length/2))),v=m/cnt,drop=[];
     for(let i=0;i<cnt;i++){const q=this.pts[Math.floor(i/cnt*this.pts.length)];drop.push([Math.round(q.x+rnd(-10,10)),Math.round(q.y+rnd(-10,10))])}
@@ -1495,7 +1518,8 @@ class Worm{
     if(this.isP){sfx('die');bb.classList.add('hidden');$('bomb').classList.add('hidden');$('horn').classList.add('hidden');
       if(mode==='stage'&&STAGE&&!STAGE_RES)STAGE_LIFE--;
       const byP=NET&&killer&&killer.netId>0&&NET.players.has(killer.netId)&&killedBy(killer.netId);   // โดนผู้เล่นจริง → รอดูการ์ดคนฆ่าก่อน
-      if(NET&&!NET.ffa){NET.respawnT=byP?KBY_T:3}else{state='dead';deadT=byP?KBY_T:1.3}}
+      if(NET&&NET.cup==='ffa'){const kk=killer&&killer.alive?killer:null;setTimeout(()=>{if(NET&&NET.cup==='ffa'&&player&&!player.alive){hideKby();specOn(kk);announce('💀 ตกรอบ! ดูคนที่เหลือได้ กด ◀ ▶ เปลี่ยนคน')}},byP?KBY_T*1000:900)}   // 🏆 ตายแล้วไม่ออกจากเกม → ดูคนที่เหลือ
+      else if(NET&&!NET.ffa){NET.respawnT=byP?KBY_T:3}else{state='dead';deadT=byP?KBY_T:1.3}}
   }
 }
 // ระเบิด (เจ้าของสั่ง 7 พ.ย.): รัศมี bombR() · โดนหัว (จุด 0–7) = ตาย · โดนแค่ลำตัว = ตัดเฉพาะส่วนที่อยู่ในวง (ท้ายขบวนต่อกลับมาเอง) กลายเป็นพลอย
@@ -2395,7 +2419,10 @@ function drawPortalMouths(vx0,vy0,vx1,vy1){
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0d1020';ctx.fillRect(0,0,VW,VH);
   let tx,ty,tz;
-  if(player&&state!=='menu'&&state!=='lobby'){const h=player.pts[0];tx=h.x;ty=h.y;tz=Math.max(.42,1-(player.r()-9)*.016)}
+  const sw=SPEC.on&&state==='play'?specFix():null;
+  if(sw){const h=sw.pts[0];tx=h.x;ty=h.y;tz=Math.max(.42,1-(sw.r()-9)*.016)}   // 👁 ดูคนอื่น
+  else if(SPEC.on&&state==='play'){tx=0;ty=0;tz=.35}
+  else if(player&&state!=='menu'&&state!=='lobby'){const h=player.pts[0];tx=h.x;ty=h.y;tz=Math.max(.42,1-(player.r()-9)*.016)}
   else{tx=Math.cos(frame*.002)*900;ty=Math.sin(frame*.0016)*900;tz=.65}
   tz*=Math.min(1.15,Math.max(.75,Math.min(VW,VH)/720));
   cam.x+=(tx-cam.x)*.18;cam.y+=(ty-cam.y)*.18;cam.z+=(tz-cam.z)*.05;
@@ -2541,7 +2568,7 @@ function drawHUD2(){
      // PH = มือถือ → ตารางอันดับเล็กลง
   const bx0=pad;
   const STG=mode==='stage'&&STAGE;let bw=STG?108:160;   // ผจญภัย: กรอบแคบลง (ไม่โชว์เหรียญ) ให้ที่เวลาตัวใหญ่ตรงกลาง
-  const OM=NET&&NET.ffa&&OMODE[NET.diff||'normal'],rank=alive.indexOf(player)+1;   // โลกออนไลน์: ป้ายโหมด Easy/Normal/Hard หน้าจำนวนคน (14 พ.ย. — ย้ายจากแถบล่าง)
+  const OM=NET&&NET.cup==='ffa'?{n:'🏆 แข่ง',col:'#ffd23f'}:NET&&NET.ffa&&OMODE[NET.diff||'normal'],rank=alive.indexOf(player)+1;   // โลกออนไลน์: ป้ายโหมด Easy/Normal/Hard หน้าจำนวนคน (14 พ.ย. — ย้ายจากแถบล่าง)
   let l2=STG?(rank?'#'+rank+'/'+alive.length:'—')+' · 💀 '+player.kills:(NET&&!NET.ffa?'🌐 ออนไลน์':(NET?'👥'+NET.players.size+' · ':'')+(rank?'อันดับ #'+rank+'/'+alive.length:'—'))+'  ·  💀 '+player.kills,omW=0;
   const l1='ยาว '+Math.floor(player.mass);let l1W=0;
   if(OM){ctx.font='600 12px Mitr,sans-serif';omW=textW(OM.n)+14;ctx.font='600 20px Mitr,sans-serif';l1W=textW(l1);ctx.font='600 13px Mitr,sans-serif';const cW=textW('🪙 '+prof.coins);ctx.font='14px Mitr,sans-serif';
@@ -2696,7 +2723,7 @@ const DNOTE={easy:'คู่แข่งน้อย ไม่ค่อยไล
 function setDiff(d){diff=d;try{localStorage.setItem('wormDiff',d)}catch(e){}loadBest();showBest();
   document.querySelectorAll('.dbtn').forEach(b=>b.classList.toggle('on',b.dataset.d===d));const dn=document.getElementById('dnote');if(dn)dn.textContent=DNOTE[d];
   const bb2=document.getElementById('botBest');if(bb2)bb2.textContent=best?'🏆 สถิติดีสุดระดับนี้: '+best:''}
-function toMenu(){stageAutoStop();presClose();setTimeout(presOpen,600);
+function toMenu(){stageAutoStop();presClose();setTimeout(presOpen,600);specOff();$('cupHud').classList.add('hidden');$('cupAdm').classList.add('hidden');document.body.classList.remove('cupOn');
   if(NET)netLeave(true);
   STAGE=null;STAGE_D=null;STAGE_RUN=false;OBST=[];MUDS=[];$('advBar').classList.add('hidden');setPause(false);document.body.classList.remove('stageOn');
   mode='inf';AR=WR;   // กลับหน้าแรกหลังจบ 2v2: วงสนามที่หดไว้ต้องคืนขนาด ไม่งั้นบอทฉากหลังเกิดไม่ได้แล้วค้าง
@@ -3236,7 +3263,7 @@ $('coopInv').onclick=()=>{if(!NET)return;const url=location.origin+location.path
   const copied=()=>announce('📋 คัดลอกลิงก์ชวนเพื่อนแล้ว — โลก '+NET.room);
   if(navigator.share)navigator.share({title:'รถไฟซ่า',text:txt,url}).catch(()=>{});
   else try{navigator.clipboard.writeText(txt+' '+url).then(copied,()=>announce('ห้อง '+NET.room+' · '+url))}catch(e){announce('ห้อง '+NET.room+' · '+url)}};
-$('coopExit').onclick=()=>{if(state==='play'&&player&&player.alive){finish(true,true);player.alive=false}else toMenu()};
+$('coopExit').onclick=()=>{if(NET&&NET.cup){netLeave();if(NET===null)setTimeout(()=>{cupOpenWs();openSheet('🏆 ห้องแข่งขัน',renderCup)},150);return}if(state==='play'&&player&&player.alive){finish(true,true);player.alive=false}else toMenu()};
 function renderOnlineJoin(b){
   // ช่องที่อยู่เซิร์ฟเวอร์เอาออกแล้ว (เจ้าของสั่ง 6 พ.ย. 21:33) — ต่อเซิร์ฟเวอร์ของหน้าเว็บนี้เสมอ
   const code=(Math.random().toString(36).slice(2,6)).toUpperCase();
@@ -3248,16 +3275,16 @@ function renderOnlineJoin(b){
 }
 function netURL(s){const proto=location.protocol==='https:'?'wss://':'ws://';if(!s)return proto+location.host+'/ws';if(/^wss?:\/\//.test(s))return s;if(/^https?:\/\//.test(s))return s.replace(/^http/,'ws').replace(/\/$/,'')+'/ws';return proto+s.replace(/\/$/,'')+'/ws'}
 function netStatus(t){const e=$('netStatus');if(e)e.textContent=t}
-function netConnect(room,srv,nmode){PERF.reset();presClose();hideInvite();const ffa=nmode==='ffa';STAGE=null;STAGE_D=null;STAGE_RUN=false;OBST=[];MUDS=[];document.body.classList.remove('stageOn');
+function netConnect(room,srv,nmode,opt){PERF.reset();presClose();hideInvite();specOff();const ffa=nmode==='ffa'||nmode==='cup';opt=opt||{};STAGE=null;STAGE_D=null;STAGE_RUN=false;OBST=[];MUDS=[];document.body.classList.remove('stageOn');
   if(NET)netLeave(true);
   let ws;netStatus('กำลังเชื่อมต่อ...');
-  const fail=()=>{if(ffa){NET=null;endlessFallback();return}netStatus('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองกดเข้าห้องอีกครั้ง');NET=null};
+  const fail=()=>{if(opt.name!==undefined){NET=null;announce('❌ เชื่อมต่อห้องแข่งไม่ได้ ลองใหม่อีกครั้ง');toMenu();return}if(ffa){NET=null;endlessFallback();return}netStatus('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองกดเข้าห้องอีกครั้ง');NET=null};
   try{ws=new WebSocket(netURL(srv))}catch(e){fail();return}
   NET={ws,id:null,room,ffa,srv,bots:new Map(),bseq:0,botT:0,players:new Map(),phase:'connecting',timeLeft:300,q:{eat:[]},sendT:0,respawnT:0,score:null,host:false,opened:false,lastMsg:performance.now(),pend:[]};
   const me=NET;
   try{localStorage.setItem('wormName',playerName())}catch(e){}
   if(ffa)setTimeout(()=>{if(NET===me&&!me.opened){try{ws.close()}catch(e){}fail()}},7000);
-  ws.onopen=()=>{me.opened=true;netSend({t:'join',cz:1,...(ACCT.mode==='acct'&&ACCT.token?{tok:ACCT.token}:{}),room,mode:ffa?'ffa':'vs',diff:ffa?OD:ONLINE_DIFF,name:playerName(),skin:curSkin(),...myLook(),rk:myRank()})};
+  ws.onopen=()=>{me.opened=true;netSend({t:'join',cz:1,...(ACCT.mode==='acct'&&ACCT.token?{tok:ACCT.token}:{}),room,mode:nmode==='cup'?'cup':ffa?'ffa':'vs',diff:ffa?OD:ONLINE_DIFF,name:opt.name!==undefined?opt.name:playerName(),skin:curSkin(),...myLook(),rk:myRank(),...(opt.spec?{spec:1}:{}),...(opt.cupk?{cupk:opt.cupk}:{})})};
   ws.onerror=()=>{if(!me.opened)fail()};
   ws.onclose=()=>{if(NET!==me||me.ws!==ws||RESET)return;if(!me.opened){fail();return}if(netCanResume(me)){netResume(me);return}netLost(me)};
   ws.onmessage=e=>netRecv(me,ws,e);
@@ -3270,6 +3297,7 @@ function netRecv(me,ws,e){if(NET!==me||me.ws!==ws)return;me.lastMsg=performance.
   try{netMsg(m)}catch(er){try{ERRS.push(('netMsg '+m.t+': '+(er&&er.message||er)).slice(0,90));if(ERRS.length>5)ERRS.shift()}catch(x){}console.error(er)}}
 const netCanResume=me=>!!(me.rkey&&me.id&&(state==='play'||state==='dead')&&(me.ffa||me.phase==='play'));
 function netLost(me){if(NET!==me)return;netWarn(false);me.reconn=null;
+  if(me.cup){NET=null;netBye(me.ws);worms=worms.filter(w=>!w.isRemote&&!w.isBot);toMenu();announce('📶 การเชื่อมต่อห้องแข่งหลุด กดเข้าใหม่ได้');return}
   if(state==='over'){NET=null;worms=worms.filter(w=>!w.isRemote&&!w.isBot);return}
   if(me.ffa&&player&&player.alive&&state==='play'){try{finish(false,true,true)}catch(e){}   // หลุดแล้วต่อกลับไม่ได้ → สรุปผลแบบออกเอง (ได้เหรียญ/RP ไม่โดนหัก) แทนเด้งหน้าแรกเสียทุกอย่าง
     NET=null;netBye(me.ws);worms=worms.filter(w=>!w.isRemote&&!w.isBot);announce('📶 การเชื่อมต่อหลุด · เก็บเหรียญให้แล้ว');return}
@@ -3295,6 +3323,7 @@ function netResumed(m){const me=NET;me.reconn=null;me.lastMsg=performance.now();
   setFoods(m.foods);whites=m.whites.map(a=>({id:a[0],x:a[1],y:a[2],ph:Math.random()*TAU,dead:false}));pups=m.pups.map(a=>({id:a[0],x:a[1],y:a[2],type:a[3],ph:Math.random()*TAU,dead:false}));setItems(m.items);
   worms=worms.filter(w=>!w.isRemote||(w.isBot?me.bots.has(w.netId):me.players.has(w.netId)));
   if(player&&player.alive){player.ghost=Math.max(player.ghost||0,1.5);player.safe=Math.max(player.safe||0,1.5)}
+  if(me.cup)cupHudTick();
   const q=me.pend;me.pend=[];for(const o of q)netSend(o);me.sendT=0;
   announce('📶 ต่อกลับแล้ว เล่นต่อได้เลย')}
 function netWatch(){const me=NET;if(!me||me.reconn||!me.opened||!me.id||document.hidden)return;
@@ -3302,8 +3331,168 @@ function netWatch(){const me=NET;if(!me||me.reconn||!me.opened||!me.id||document
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NET)NET.lastMsg=performance.now()});   // เพิ่งกลับมาจากพับแอป ให้เวลาข้อมูลตามมาก่อน
 function netBye(ws){try{if(ws&&ws.readyState===1)ws.send('{"t":"bye"}')}catch(e){}try{ws.onclose=null;ws.close()}catch(e){}}   // ออกเอง → บอกเซิร์ฟเวอร์ให้เอาขบวนออกเลย (ไม่ต้องเก็บไว้รอต่อกลับ)
 addEventListener('pagehide',()=>{if(NET&&NET.ws)netBye(NET.ws)});
-function netLeave(silent){netWarn(false);if(!NET)return;const n=NET;NET=null;netBye(n.ws);worms=worms.filter(w=>!w.isRemote&&!w.isP&&!w.isBot);bossActive=null;$('coopBar').classList.add('hidden');if(!silent)toMenu()}
+function netLeave(silent){netWarn(false);specOff();$('cupHud').classList.add('hidden');$('cupAdm').classList.add('hidden');document.body.classList.remove('cupOn');if(!NET)return;const n=NET;NET=null;netBye(n.ws);worms=worms.filter(w=>!w.isRemote&&!w.isP&&!w.isBot);bossActive=null;$('coopBar').classList.add('hidden');if(!silent)toMenu()}
 function setFoods(list){foods=list.map(a=>mkFood(a[1],a[2],a[3],a[0],a[4],a[5]));FG_V++}
+// =====================================================================
+//  🏆 ห้องแข่งขัน (เจ้าของสั่ง 30 พ.ย. 2026) — แอดมิน (บัญชีชื่อใน ADMINS) เปิด/ปิดห้อง · กดเริ่ม · กดจับคู่
+//  ⚔️ ทุกคนสู้กัน: ห้องรอ = ชนกันไม่ตาย → แอดมินกดเริ่ม → ตายแล้วดูคนที่เหลือ (◀ ▶) → คนสุดท้ายที่รอดชนะ
+//  🤝 สายแข่ง 2v2: รวมคน → แอดมินจับคู่ (เห็นคู่ก่อน) → แอดมินกดเริ่ม → ทุกนัดในรอบแข่งพร้อมกัน → ผู้ชนะเจอกันจนได้แชมป์
+//  เข้าแข่งต้องกรอกชื่อพนักงานแล้วยืนยันก่อน (ชื่อที่โชว์ในห้องแข่ง ไม่ใช่ชื่อบัญชี) · ไม่นับเหรียญ/แรงก์/สถิติ
+// =====================================================================
+let CUPWS=null,CUPST=null,CUP_KEEP=false,CUP_NAME='';
+try{CUP_NAME=localStorage.getItem('cupName')||''}catch(e){}
+const CUPKEY=(()=>{let k='';try{k=localStorage.getItem('cupKey')||''}catch(e){}if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('cupKey',k)}catch(e){}}return k})();
+try{if(localStorage.getItem('cupBk'))setTimeout(cupOpenWs,1800)}catch(e){}
+const cupOn=()=>!!(NET&&NET.cup),cupWaitNow=()=>!!(NET&&NET.cup==='ffa'&&NET.phase!=='play');
+function cupOpenWs(){CUP_KEEP=true;if(CUPWS&&CUPWS.readyState<2)return;if(!/^https?:/.test(location.protocol))return;
+  let ws;try{ws=new WebSocket(netURL(''))}catch(e){return}CUPWS=ws;
+  ws.onopen=()=>{try{ws.send(JSON.stringify({t:'cupHello',ckey:CUPKEY,...(ACCT.mode==='acct'&&ACCT.token?{tok:ACCT.token}:{})}))}catch(e){}};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}try{cupRecv(m)}catch(er){console.error(er)}};
+  ws.onclose=()=>{if(CUPWS!==ws)return;CUPWS=null;if(CUP_KEEP)setTimeout(()=>{if(CUP_KEEP&&!CUPWS)cupOpenWs()},1500)}}
+function cupSend(o){if(CUPWS&&CUPWS.readyState===1){CUPWS.send(JSON.stringify(o));return true}cupOpenWs();return false}
+const cupSheetOpen=()=>!$('sheet').classList.contains('hidden')&&(sheetRender===renderCup||sheetRender===renderBk);
+function cupRecv(m){
+  if(m.t==='cupSt'){const prev=CUPST;CUPST=m;if(cupSheetOpen())refreshSheet();
+    try{if(m.bk.open&&m.bk.you)localStorage.setItem('cupBk','1');else localStorage.removeItem('cupBk')}catch(e){}   // อยู่ในสายแข่ง → เปิดเกมใหม่ก็ต่อหน้าสายแข่งเอง (ได้รับเรียกเข้านัด)
+    const B=m.bk;if(prev&&prev.bk&&prev.bk.open&&B.open&&B.you&&B.phase!==prev.bk.phase&&state==='menu'&&!cupSheetOpen()){   // สายแข่งเปลี่ยนขั้น (จับคู่แล้ว / จบรอบ) → เปิดหน้าสายแข่งให้เห็น
+      if(B.phase==='paired'||B.phase==='between'||B.phase==='done')openSheet('🤝 สายแข่ง 2v2',renderBk)}
+    return}
+  if(m.t==='bkGo'){if(NET&&NET.room===m.code&&!NET.spec)return;announce('⚔️ ถึงนัดของคุณแล้ว! กำลังเข้าห้อง…');cupGoMatch(m.code);return}
+  if(m.t==='cupErr'){announce('⚠️ '+m.msg);const e=$('cupMsg');if(e)e.textContent='⚠️ '+m.msg;return}
+  if(m.t==='cupClosed'&&m.k==='bk'){announce('🏁 แอดมินปิดสายแข่ง 2v2 แล้ว');return}
+}
+// ----- ชื่อพนักงานในการแข่ง: กรอก → ยืนยัน -----
+function cupAskName(title,then){
+  const ask=b=>{b.innerHTML=`<div class="help" style="margin:0 0 8px;font-size:14px">กรอก<b>ชื่อพนักงาน</b>ที่จะแสดงในการแข่งขัน<br><small>(ใช้เฉพาะห้องแข่ง ไม่เปลี่ยนชื่อบัญชี)</small></div>
+     <input id="cupNm" maxlength="14" placeholder="ชื่อพนักงาน" value="${escH(CUP_NAME)}"><button class="btn cup" id="cupNx">ถัดไป ›</button><div class="status" id="cupNe"></div>`;
+    const inp=b.querySelector('#cupNm');setTimeout(()=>{try{inp.focus()}catch(e){}},60);
+    const go=()=>{const v=inp.value.replace(/[<>&"]/g,'').trim();if(!v){b.querySelector('#cupNe').textContent='กรุณากรอกชื่อพนักงาน';return}openSheet(title,bb=>conf(bb,v))};
+    b.querySelector('#cupNx').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}};
+  const conf=(b,v)=>{b.innerHTML=`<div class="help" style="margin:0">ชื่อที่จะแสดงในการแข่งขัน</div><div class="cupname">${escH(v)}</div>
+     <div class="help" style="font-size:14px;margin:0 0 10px">ยืนยันว่านี่คือ<b>ชื่อพนักงาน</b>ของคุณ?</div>
+     <button class="btn cup" id="cupOk">✓ ยืนยัน เป็นชื่อพนักงานของฉัน</button><button class="btn alt" id="cupEd">✏️ แก้ไขชื่อ</button>`;
+    b.querySelector('#cupOk').onclick=()=>{CUP_NAME=v;try{localStorage.setItem('cupName',v)}catch(e){}then(v)};
+    b.querySelector('#cupEd').onclick=()=>openSheet(title,ask)};
+  openSheet(title,ask)}
+// ----- หน้า 🏆 ห้องแข่งขัน -----
+$('playCup').onclick=()=>{audioInit();cupOpenWs();openSheet('🏆 ห้องแข่งขัน',renderCup)};
+function renderCup(b){
+  const S=CUPST;if(!S){b.innerHTML='<div class="help">⏳ กำลังโหลดสถานะห้องแข่ง…</div>';return}
+  const F=S.ffa,B=S.bk,adm=S.admin;
+  const fst=!F.open?'⛔ ยังไม่เปิด — รอแอดมินเปิดห้อง':F.phase==='play'?`⚔️ กำลังแข่ง · เหลือ ${F.alive}/${F.n} คน`:`⏳ ห้องรอ · ผู้เข้าแข่ง ${F.n} คน · รอแอดมินกดเริ่ม`;
+  const bst=!B.open?'⛔ ยังไม่เปิด — รอแอดมินเปิดสายแข่ง':B.phase==='gather'?`👥 รวมผู้เข้าแข่ง ${B.members.length} คน · รอแอดมินจับคู่`:B.phase==='paired'?'🎲 จับคู่แล้ว · รอแอดมินกดเริ่ม':B.phase==='done'?'🏆 จบการแข่งขันแล้ว':`⚔️ กำลังแข่ง รอบที่ ${B.cur+1}`;
+  b.innerHTML=`<div class="help" style="margin:0 0 4px">ห้องแข่งไม่นับเหรียญ แรงก์ และสถิติ · ตอนเข้าจะให้กรอกชื่อพนักงาน</div>
+   <div class="cupc"><h3>⚔️ ทุกคนสู้กัน</h3><div class="cst">${fst}</div><div class="help" style="margin:0;text-align:left;font-size:12.5px">ในห้องรอชนกันไม่ตาย · แอดมินกดเริ่มแล้วชนตาย = ตกรอบ (ดูคนที่เหลือได้ กด ◀ ▶) · คนสุดท้ายที่รอดชนะ · ไม่มีบอท</div>
+     ${F.last&&F.last.win?`<div class="cst" style="margin-top:4px">🏆 รอบล่าสุด: ${escH(F.last.win)} ชนะ (จาก ${F.last.n} คน)</div>`:''}
+     ${F.open?`<button class="btn cup" id="cfJoin">${F.phase==='play'?'👁 เข้าไปดู (รอบหน้าค่อยร่วมแข่ง)':'เข้าร่วมแข่ง ›'}</button>`:''}
+     ${adm?`<div class="cupadm"><b>🛡️ แอดมิน</b>${F.open?`<button class="btn" id="cfWatch">👁 เข้าห้องแบบผู้ควบคุม (กดเริ่ม/หยุด)</button><button class="btn alt" id="cfClose">ปิดห้องนี้</button>`:`<button class="btn" id="cfOpen">เปิดห้อง ⚔️ ทุกคนสู้กัน</button>`}</div>`:''}</div>
+   <div class="cupc"><h3>🤝 สายแข่ง 2v2</h3><div class="cst">${bst}</div><div class="help" style="margin:0;text-align:left;font-size:12.5px">กดเข้าร่วมแล้วรอ · แอดมินจับคู่ให้อัตโนมัติ (เห็นก่อนว่าคู่กับใคร) · แข่งแบบ 2v2 เดิม ทีมที่ชนะเข้ารอบต่อไปจนได้แชมป์</div>
+     ${B.open?`<button class="btn cup" id="cbOpen">${B.you||adm?'ดูสายแข่ง ›':B.phase==='gather'?'เข้าร่วมแข่ง ›':'👁 ดูสายแข่ง ›'}</button>`:''}
+     ${adm?`<div class="cupadm"><b>🛡️ แอดมิน</b>${B.open?`<button class="btn alt" id="cbClose">ปิดสายแข่ง</button>`:`<button class="btn" id="cbNew">เปิดสายแข่ง 🤝 2v2</button>`}</div>`:''}</div>
+   <div class="status" id="cupMsg"></div>`;
+  const on=(id,fn)=>{const e=b.querySelector('#'+id);if(e)e.onclick=fn};
+  const twice=(id,fn)=>{const e=b.querySelector('#'+id);if(!e)return;let armed=false;e.onclick=()=>{if(!armed){armed=true;e.textContent='แตะอีกครั้งเพื่อยืนยัน';setTimeout(()=>{armed=false},3000);return}fn()}};
+  on('cfJoin',()=>{if(F.phase==='play'){cupJoinFfa(true);return}cupAskName('⚔️ ทุกคนสู้กัน',()=>cupJoinFfa(false))});
+  on('cfOpen',()=>cupSend({t:'cupOpen',k:'ffa'}));twice('cfClose',()=>cupSend({t:'cupClose',k:'ffa'}));on('cfWatch',()=>cupJoinFfa(true));
+  on('cbOpen',()=>{if(!B.you&&B.phase==='gather'&&!adm)cupAskName('🤝 สายแข่ง 2v2',v=>{cupSend({t:'bkJoin',name:v});openSheet('🤝 สายแข่ง 2v2',renderBk)});else openSheet('🤝 สายแข่ง 2v2',renderBk)});
+  on('cbNew',()=>cupSend({t:'cupOpen',k:'bk'}));twice('cbClose',()=>cupSend({t:'cupClose',k:'bk'}));
+}
+function cupJoinFfa(spec){autoFS();$('sheet').classList.add('hidden');netConnect('','','cup',{spec:spec?1:0,name:spec?(CUP_NAME||playerName()):CUP_NAME})}
+function cupGoMatch(code){$('sheet').classList.add('hidden');$('over').classList.add('hidden');netConnect(code,'','vs',{cupk:CUPKEY,name:CUP_NAME})}
+function cupWatchMatch(code){$('sheet').classList.add('hidden');netConnect(code,'','vs',{spec:1,name:CUP_NAME||playerName()})}
+// ----- หน้าสายแข่ง 2v2 -----
+function renderBk(b){
+  const S=CUPST,B=S&&S.bk;if(!B||!B.open){b.innerHTML='<div class="help">สายแข่ง 2v2 ยังไม่เปิด</div><button class="btn alt" id="bkBack">‹ กลับ</button>';b.querySelector('#bkBack').onclick=()=>openSheet('🏆 ห้องแข่งขัน',renderCup);return}
+  const adm=S.admin,nm=new Map(B.members.map(x=>[x.mid,x.name])),me=B.you;
+  const team=tid=>B.teams.find(t=>t.tid===tid),myT=me?B.teams.find(t=>t.m.includes(me)):null;   // me=0 (ไม่ได้เข้าร่วม) ห้ามจับกับช่องบอท (0)
+  const tn=tid=>{const t=team(tid);return t?t.m.map(x=>x?escH(nm.get(x)||'?'):'🤖 บอท').join(' + '):'?'};
+  const tl=tid=>`<b>ทีม ${tid}</b> (${tn(tid)})`;
+  let h='';
+  if(B.phase==='gather'){
+    h+=`<div class="help" style="margin:0">👥 ผู้เข้าแข่ง ${B.members.length} คน</div><div class="bkchips">${B.members.map(x=>`<span class="${x.mid===me?'me':''}${x.on?'':' off'}">${escH(x.name)}${adm?` <a data-k="${x.mid}" style="cursor:pointer">✕</a>`:''}</span>`).join('')||'<span class="off">ยังไม่มีใคร</span>'}</div>`;
+    h+=me?`<div class="help">✅ คุณเข้าร่วมแล้วในชื่อ <b>${escH(nm.get(me)||'')}</b><br>รอแอดมินกดจับคู่ ระบบจะสุ่มทีมละ 2 คนให้</div><button class="btn alt" id="bkLeave">ออกจากสายแข่ง</button>`
+      :`<button class="btn cup" id="bkJoin">เข้าร่วมแข่ง ›</button>`;
+    if(adm)h+=`<div class="cupadm"><b>🛡️ แอดมิน</b><button class="btn cup" id="bkPair" ${B.members.length<3?'disabled':''}>🎲 จับคู่อัตโนมัติ (${B.members.length} คน)</button>${B.members.length<3?'<div class="help" style="margin:2px 0 0">ต้องมีอย่างน้อย 3 คน</div>':''}</div>`}
+  else{
+    if(B.phase==='done')h+=`<div class="bkchamp">🏆 แชมป์: ทีม ${B.champ}</div><div class="help" style="font-size:15px;margin:0">${tn(B.champ)}</div>`;
+    if(myT){const r=B.rounds[Math.max(0,B.cur)]||[],mm=r.find(x=>x.a===myT.tid||x.b===myT.tid),mate=myT.m.find(x=>x!==me);
+      h+=`<div class="cupc" style="border-color:#ffd23f"><div class="cst" style="margin:0">⭐ คุณอยู่ <b>ทีม ${myT.tid}</b> คู่กับ <b>${mate?escH(nm.get(mate)||'?'):'🤖 บอท'}</b></div>`;
+      if(B.phase==='paired'&&mm)h+=`<div class="cst" style="margin:2px 0 0">นัดแรกเจอ ${mm.b?tl(mm.a===myT.tid?mm.b:mm.a):'— ได้บาย ผ่านเข้ารอบถัดไปเลย'}</div>`;
+      const live=B.phase==='round'&&mm&&(mm.st==='ready'||mm.st==='play');
+      if(live&&!(NET&&NET.room===mm.code&&!NET.spec))h+=`<button class="btn cup" id="bkGoMine" data-c="${mm.code}">▶ เข้านัดของคุณ</button>`;
+      if(B.phase!=='paired'&&mm&&mm.w&&mm.w!==myT.tid)h+=`<div class="cst" style="margin:2px 0 0">ตกรอบแล้ว 😢 ดูคู่อื่นแข่งต่อได้ กด 👁</div>`;
+      h+='</div>'}
+    if(B.phase==='paired')h+=`<div class="help" style="margin:6px 0 0;font-size:14px">🎲 จับคู่แล้ว! รอแอดมินกดเริ่มการแข่งขัน</div>`;
+    const N=B.rounds.length;
+    B.rounds.forEach((r,ri)=>{const fin=r.length===1&&ri===N-1&&(B.phase==='done'||ri===B.cur);
+      h+=`<div class="bkr">${fin?'🏆 รอบชิงชนะเลิศ':'รอบที่ '+(ri+1)}${ri===B.cur&&B.phase==='round'?' · กำลังแข่ง':''}</div>`;
+      for(const x of r){const mine=myT&&(x.a===myT.tid||x.b===myT.tid),cls=t=>x.w?(x.w===t?'w':'l'):'';
+        const st=x.st==='bye'?'บาย':x.st==='done'?'✅ ทีม '+x.w+' ชนะ':x.st==='play'?'⚔️ กำลังแข่ง':x.st==='ready'?'⏳ รอเข้าห้อง':'';
+        const watch=(x.st==='play'||x.st==='ready')&&!mine?`<button data-w="${x.code}">👁 ดู</button>`:'';
+        h+=`<div class="bkm${mine?' me':''}">${watch}<span class="st">${st}</span><span class="${cls(x.a)}">${tl(x.a)}</span>${x.b?`<span class="vs">vs</span><span class="${cls(x.b)}">${tl(x.b)}</span>`:' <span class="vs">— ได้บาย</span>'}</div>`}});
+    if(adm){h+=`<div class="cupadm"><b>🛡️ แอดมิน</b>`;
+      if(B.phase==='paired')h+=`<button class="btn cup" id="bkStart">▶ เริ่มการแข่งขัน</button><button class="btn alt" id="bkRe">🔄 จับคู่ใหม่</button><button class="btn alt" id="bkUn">‹ ยกเลิกจับคู่ (ให้คนเข้าเพิ่มได้)</button>`;
+      else if(B.phase==='between')h+=`<button class="btn cup" id="bkStart">▶ เริ่มรอบต่อไป</button>`;
+      else if(B.phase==='round')h+=`<div class="help" style="margin:2px 0 0">รอทุกนัดในรอบนี้จบ แล้วกดเริ่มรอบต่อไป</div>`;
+      h+='</div>'}}
+  h+=`<button class="btn alt" id="bkBack">‹ กลับหน้าห้องแข่งขัน</button><div class="status" id="cupMsg"></div>`;
+  b.innerHTML=h;
+  const on=(id,fn)=>{const e=b.querySelector('#'+id);if(e)e.onclick=fn};
+  on('bkJoin',()=>cupAskName('🤝 สายแข่ง 2v2',v=>{cupSend({t:'bkJoin',name:v});openSheet('🤝 สายแข่ง 2v2',renderBk)}));
+  on('bkLeave',()=>cupSend({t:'bkLeave'}));on('bkPair',()=>cupSend({t:'bkPair'}));on('bkRe',()=>cupSend({t:'bkPair'}));on('bkUn',()=>cupSend({t:'bkUnpair'}));on('bkStart',()=>cupSend({t:'bkStart'}));
+  on('bkBack',()=>openSheet('🏆 ห้องแข่งขัน',renderCup));
+  on('bkGoMine',e=>cupGoMatch(b.querySelector('#bkGoMine').dataset.c));
+  b.querySelectorAll('button[data-w]').forEach(x=>x.onclick=()=>cupWatchMatch(x.dataset.w));
+  b.querySelectorAll('a[data-k]').forEach(x=>x.onclick=()=>cupSend({t:'bkKick',mid:+x.dataset.k}));
+}
+// นัดในสายแข่ง: รอคนเข้าห้อง (เริ่มเองเมื่อมาครบ หรือไม่เกิน 20 วิ)
+function renderBkWait(b){if(!NET)return;const ps=[...NET.players.values()].filter(p=>!p.spec);
+  const col=t=>ps.filter(p=>p.team===t).map(p=>`<div>${p.id===NET.id?'⭐ ':''}${escH(p.name)}</div>`).join('')||'<div style="color:#8891c4">…</div>';
+  b.innerHTML=`<div class="help" style="margin:0 0 6px;font-size:14px">${NET.spec?'👁 คุณกำลังดูนัดนี้':'⚔️ นัดของคุณในสายแข่ง 2v2'}<br>เริ่มเองเมื่อทุกคนเข้าห้องครบ (รอไม่เกิน 20 วิ · คนที่ไม่มา = บอทเล่นแทน)</div>
+   <div class="teams"><div class="tcol A"><b>🔴 ทีมแดง</b>${col('A')}</div><div class="tcol B"><b>🔵 ทีมน้ำเงิน</b>${col('B')}</div></div>
+   <div class="help">กติกา 2v2 เดิม: ตายแล้วเกิดใหม่ · หมดเวลา ทีมที่กำจัดได้มากกว่าชนะ (เท่ากัน → ความยาวรวม)</div>
+   <button class="btn alt" id="bkOut">‹ กลับไปสายแข่ง</button>`;
+  b.querySelector('#bkOut').onclick=()=>{netLeave(true);toMenu();openSheet('🤝 สายแข่ง 2v2',renderBk)}}
+// เข้าห้องแข่งแล้ว (welcome)
+function cupWelcome(m){NET.spec=!!m.spec;NET.admin=!!m.admin;specOff();
+  $('sheet').classList.add('hidden');$('over').classList.add('hidden');$('coopBar').classList.remove('hidden');$('coopInv').classList.add('hidden');
+  if(NET.cup==='ffa'){
+    if(NET.spec||m.out){state='play';specOn();announce(NET.spec?(NET.admin?'🛡️ คุณเป็นผู้ควบคุมห้อง · กด ▶ เริ่มแข่ง เมื่อพร้อม':'👁 กำลังดูการแข่ง'):'⚔️ กำลังแข่งอยู่ — ดูไปก่อน รอบหน้าค่อยร่วมแข่ง')}
+    else{netSpawnMe();player.ghost=player.safe=1;announce('🏆 ห้องแข่ง · ตอนนี้ชนกันไม่ตาย · รอแอดมินกดเริ่ม')}}
+  else{
+    if(m.phase==='play'){state='play';if(NET.spec)specOn();else netSpawnMe()}
+    else{state='lobby';openSheet(NET.spec?'👁 ดูนัดแข่ง':'⚔️ นัดของคุณ',renderBkWait)}}
+  cupUI()}
+// แอดมินเข้าห้องแข่ง: ปุ่มเริ่ม/หยุด · HUD สถานะ
+function cupUI(){const f=!!(NET&&NET.cup==='ffa');document.body.classList.toggle('cupOn',f);$('cupHud').classList.toggle('hidden',!f);$('cupAdm').classList.toggle('hidden',!(f&&NET.admin));cupHudTick()}
+function cupHudTick(){if(!NET||NET.cup!=='ffa'){$('cupHud').classList.add('hidden');$('cupAdm').classList.add('hidden');document.body.classList.remove('cupOn');return}
+  const rs=[...NET.players.values()].filter(p=>!p.spec),al=rs.filter(p=>!p.out).length,play=NET.phase==='play';
+  const t=Math.max(0,Math.ceil(NET.timeLeft||0)),mm=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  $('cupHud').innerHTML=play?`⚔️ เหลือ <b>${al}</b>/${rs.length} คน · ⏱ ${mm}<small>คนสุดท้ายที่รอดชนะ${AR<WR?' · วงกำลังหด!':''}</small>`:`🏆 ห้องแข่ง · ผู้เข้าแข่ง <b>${rs.length}</b> คน<small>ชนกันไม่ตาย · รอแอดมินกดเริ่ม</small>`;
+  $('cupGo').classList.toggle('hidden',play);$('cupStopB').classList.toggle('hidden',!play);$('cupGo').textContent='▶ เริ่มแข่ง ('+rs.length+' คน)'}
+setInterval(()=>{if(NET&&NET.cup==='ffa')cupHudTick();if(SPEC.on)specUI()},300);
+$('cupGo').onclick=()=>netSend({t:'cupStart'});
+{let armed=0;$('cupStopB').onclick=()=>{if(performance.now()-armed>3000){armed=performance.now();$('cupStopB').textContent='แตะอีกครั้ง = หยุด';return}armed=0;netSend({t:'cupStop'})}}
+function cupResult(m){const rk=m.rank||[],med=['🥇','🥈','🥉'];
+  openSheet(m.win?'🏆 '+m.win.name+' ชนะ!':'🏁 จบรอบ',b=>{b.innerHTML=`<div class="bkchamp" style="text-align:center">${m.win?'🏆 '+escH(m.win.name):'ไม่มีผู้ชนะ'}</div>
+    <div class="help" style="margin:0 0 6px">${m.win&&m.win.id===NET?.id?'🎉 คุณคือผู้ชนะ!':'ผู้รอดคนสุดท้าย'}</div>
+    ${rk.map(r=>`<div class="cuprk${r.id===(NET&&NET.id)?' me':''}"><span>${med[r.p-1]||r.p+'.'} ${escH(r.name)}</span><span>💀 ${r.kills} · ยาว ${r.len}</span></div>`).join('')}
+    <div class="help" style="margin-top:8px">กลับไปห้องรอแล้ว (ชนกันไม่ตาย) · รอแอดมินเริ่มรอบใหม่</div><button class="btn cup" id="crOk">ตกลง</button>`;
+    b.querySelector('#crOk').onclick=()=>$('sheet').classList.add('hidden')});
+  try{audioInit();bossSfx('fanfare')}catch(e){}}
+// ===== 👁 ดูผู้เล่นที่เหลือ (ตายแล้วในห้องแข่ง / ผู้ควบคุม / ดูนัด 2v2) — กด ◀ ▶ (หรือ ← →) เปลี่ยนคน =====
+const SPEC={on:false,id:null};
+const specList=()=>worms.filter(w=>w.alive&&w!==player&&w.pts&&w.pts.length).sort((a,b)=>(a.isBot-b.isBot)||((a.netId||0)-(b.netId||0)));
+function specOn(k){SPEC.on=true;SPEC.id=k&&k.alive&&k.netId?k.netId:null;specFix();$('specBar').classList.remove('hidden');specUI()}
+function specOff(){SPEC.on=false;SPEC.id=null;$('specBar').classList.add('hidden')}
+function specFix(){const L=specList();if(!L.length){SPEC.id=null;return null}let w=L.find(o=>o.netId===SPEC.id);if(!w){w=L[0];SPEC.id=w.netId}return w}
+function specMove(d){const L=specList();if(!L.length)return;let i=L.findIndex(o=>o.netId===SPEC.id);i=i<0?0:(i+d+L.length)%L.length;SPEC.id=L[i].netId;specUI();sfx('item')}
+function specUI(){if(!SPEC.on)return;const w=specFix(),L=specList(),hum=L.filter(o=>!o.isBot).length;
+  const tc=w&&w.team?`color:${TEAM_COL[w.team]}`:'';
+  $('specTx').innerHTML=w?`<small>👁 กำลังดู (${L.findIndex(o=>o===w)+1}/${L.length})</small><b style="${tc}">${escH(w.name||'')}</b><small>ยาว ${Math.floor(w.mass)}${NET&&NET.cup==='ffa'?' · เหลือ '+hum+' คน':''}</small>`:'<small>👁 ยังไม่มีใครให้ดู</small>'}
+$('specL').onclick=()=>specMove(-1);$('specR').onclick=()=>specMove(1);
+addEventListener('keydown',e=>{if(!SPEC.on||document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;if(e.code==='ArrowLeft'||e.code==='KeyA')specMove(-1);if(e.code==='ArrowRight'||e.code==='KeyD')specMove(1)});
+
 // ===== เซิร์ฟเวอร์อัปเดตเวอร์ชันใหม่ (เจ้าของสั่ง 7 พ.ย. 19:13): แจ้งนับถอยหลัง → ครบแล้วออกจากเกม (เก็บเหรียญ/RP ให้ ไม่หักแต้ม) → โหลดเวอร์ชันใหม่ =====
 // สัญญาณ: เซิร์ฟเวอร์ส่ง reset{s} (เครื่องเก่าเห็นว่าเวอร์ชันใหม่ขึ้นแล้ว หรือโดนสั่งปิด) · หรือเครื่องเราถาม /version ทุก 30 วิ แล้วเวอร์ชันไม่ตรง
 const APP_VER='__APP_VER__';   // เซิร์ฟเวอร์ใส่เวอร์ชันให้ตอนส่งหน้าเว็บ
@@ -3316,7 +3505,7 @@ function startResetCountdown(s){if(RESET)return;s=Math.max(1,+s||60);RESET={end:
   tick()}
 const inGameNow=()=>state==='play'&&!!player;
 function doResetExit(){if(!RESET||RESET.done)return;RESET.done=true;$('resetTxt').innerHTML='⏳ กำลังโหลดเวอร์ชันใหม่…';$('resetNow').style.display='none';
-  try{if(state==='play'&&player&&player.alive&&(!NET||NET.ffa))finish(false,true,true)}catch(e){}
+  try{if(state==='play'&&player&&player.alive&&(!NET||NET.ffa&&!NET.cup))finish(false,true,true)}catch(e){}
   try{saveProf();pushProf()}catch(e){}
   setTimeout(()=>{if(NET&&NET.ws)netBye(NET.ws);location.reload()},2200)}
 if(!APP_VER.startsWith('__'))setInterval(()=>{if(RESET||document.hidden)return;
@@ -3325,10 +3514,11 @@ function netMsg(m){
   switch(m.t){
     case'reset':startResetCountdown(m.s);break;
     case'rsfail':{const me=NET;me.reconn=null;netLost(me);break}   // เซิร์ฟเวอร์ไม่มีขบวนเราแล้ว (หลุดนานเกิน)
-    case'err':if(NET.ffa){const n=NET;NET=null;netBye(n.ws);announce(m.msg+' — หาโลกอื่นให้แทน');netConnect('','','ffa');break}netStatus('❌ '+m.msg);break;
+    case'err':if(m.cup||NET.cup){const n=NET;NET=null;netBye(n.ws);announce('⚠️ '+m.msg);toMenu();setTimeout(()=>{cupOpenWs();openSheet('🏆 ห้องแข่งขัน',renderCup)},120);break}
+      if(NET.ffa){const n=NET;NET=null;netBye(n.ws);announce(m.msg+' — หาโลกอื่นให้แทน');netConnect('','','ffa');break}netStatus('❌ '+m.msg);break;
     case'welcome':{
       if(m.resumed&&NET.reconn&&m.id===NET.id){netResumed(m);break}
-      NET.rkey=m.rkey||null;NET.id=m.id;NET.phase=m.phase;NET.shrink=m.shrink||120;WR=AR=m.R;buildWorld(WR);NET.ffa=m.mode==='ffa';if(!NET.ffa)stations=[stations[0],stations[2]];   // 2v2 เหลือ 2 สถานี อยู่ตรงข้ามกัน (เจ้าของสั่ง 12 พ.ย. 12:08)
+      NET.rkey=m.rkey||null;NET.id=m.id;NET.phase=m.phase;NET.shrink=m.shrink||120;WR=AR=m.R;buildWorld(WR);NET.ffa=m.mode==='ffa';NET.cup=m.cup||null;$('coopInv').classList.toggle('hidden',!!NET.cup);if(!NET.ffa)stations=[stations[0],stations[2]];   // 2v2 เหลือ 2 สถานี อยู่ตรงข้ามกัน (เจ้าของสั่ง 12 พ.ย. 12:08)
       mode=NET.ffa?'inf':'online';if(NET.ffa){NET.room=m.code;NET.diff=m.diff||'normal';loadBest();resetPlayBtn();resetItems()}
       OBST=(m.rocks||[]).map(a=>({k:'rock',x:a[0],y:a[1],r:a[2],sd:a[3]}));if(OBST.length)try{obPreload(1)}catch(e){}   // 🔴 Hard: หิน (ชน = ตาย)
       {const cm=$('coopMode'),od=NET.ffa&&OMODE[NET.diff];if(cm){cm.textContent=od?od.ic+' '+od.n:'';cm.style.borderColor=od?od.col:'';cm.classList.add('hidden')}}
@@ -3337,6 +3527,7 @@ function netMsg(m){
       sprWarm(GOLD_SKIN,myLook().loco,myLook().wag);bossActive=null;bossTimer=D().boss;roundCoins=0;roundRP=0;easyMiss=0;
       setFoods(m.foods);whites=m.whites.map(a=>({id:a[0],x:a[1],y:a[2],ph:Math.random()*TAU,dead:false}));pups=m.pups.map(a=>({id:a[0],x:a[1],y:a[2],type:a[3],ph:Math.random()*TAU,dead:false}));
       setItems(m.items);NET.timeLeft=m.timeLeft;netPlayers(m.players);worms=[];player=null;
+      if(NET.cup){cupWelcome(m);$('menu').classList.add('hidden');break}   // 🏆 ห้องแข่งขัน
       if(m.phase==='play'){netSpawnMe();if(NET.ffa){player.safe=D().safe;$('sheet').classList.add('hidden');$('over').classList.add('hidden');$('coopBar').classList.remove('hidden');
         announce(NET.players.size>1?'🌍 เข้าโลก '+NET.room+' · มีผู้เล่นจริง '+NET.players.size+' คน':'🌍 โลก '+NET.room+' · กด 📤 ชวนเพื่อนเข้ามาเล่นด้วยได้');
         if(NET.diff!=='normal')setTimeout(()=>{if(NET&&NET.ffa&&state==='play')announce(NET.diff==='easy'?'🟢 โหมด Easy · ฝึกเล่น ไม่ได้เหรียญ/แรงก์/ภารกิจ':'🔴 โหมด Hard · บอทโหด + 🪨 หิน ชนแล้วตาย · เหรียญ/แรงก์ ×1.3')},2600)}}
@@ -3350,7 +3541,11 @@ function netMsg(m){
     case'invd':{const e=$('invMsg');if(e)e.textContent=m.wait?'⏳ ส่งคำชวนได้อีกครั้งใน '+m.wait+' วิ':m.n?'📨 ส่งคำชวนถึง '+m.n+' คนแล้ว · รอเขากดเข้าร่วม':'ตอนนี้ไม่มีใครออนไลน์ให้ชวน';break}
     case'binfo':for(const b of m.b){NET.bots.set(b.id,b);sprWarm(b.skin,b.loco,b.wag);if(b.boss){bossWarn();sfx('siren')}}break;
     case'bclr':worms=worms.filter(w=>!w.isBot);NET.bots.clear();bossActive=null;bossTimer=D().boss;break;
-    case'start':{netPlayers(m.players);NET.phase='play';NET.lastEnd=null;NET.soloAt=0;NET.soloSent=0;NET.cdEnd=0;NET.inLobbySent=false;NET.misSnap=(prof.daily&&prof.daily.m||[]).map(x=>x.p);NET.timeLeft=m.timeLeft;resetItems();roundCoins=0;roundRP=0;easyMiss=0;NET.vsT={A:0,B:0};NET.bots.clear();setTimeout(()=>{if(vsGame()&&state==='play')announce('⚠️ 2v2 ไม่นับความยาวเข้าสถิติ')},2600);
+    case'start':if(NET.cup==='ffa'){netPlayers(m.players);NET.phase='play';NET.timeLeft=m.timeLeft;resetItems();$('sheet').classList.add('hidden');
+        if(NET.spec){specOn();announce('⚔️ เริ่มแข่งแล้ว!')}else{specOff();worms=worms.filter(w=>w.isRemote);netSpawnMe(m.spawns[NET.id]);announce('⚔️ เริ่มแข่ง! ชนตาย = ตกรอบ · คนสุดท้ายที่รอดชนะ')}
+        try{audioInit();bossSfx('fanfare')}catch(e){}cupHudTick();break}
+      if(NET.spec){netPlayers(m.players);NET.phase='play';NET.timeLeft=m.timeLeft;resetItems();worms=[];NET.bots.clear();state='play';$('sheet').classList.add('hidden');specOn();break}   // 👁 ดูนัด 2v2
+      {netPlayers(m.players);NET.phase='play';NET.lastEnd=null;NET.soloAt=0;NET.soloSent=0;NET.cdEnd=0;NET.inLobbySent=false;NET.misSnap=(prof.daily&&prof.daily.m||[]).map(x=>x.p);NET.timeLeft=m.timeLeft;resetItems();roundCoins=0;roundRP=0;easyMiss=0;NET.vsT={A:0,B:0};NET.bots.clear();setTimeout(()=>{if(vsGame()&&!cupOn()&&state==='play')announce('⚠️ 2v2 ไม่นับความยาวเข้าสถิติ')},2600);
       worms=[];const sp=m.spawns[NET.id];netSpawnMe(sp);$('sheet').classList.add('hidden');announce('⚔️ เริ่มแข่ง! '+TEAM_NAME[NET.me.team]+' สู้ ๆ');break}
     case's':{   // แบบย่อ (cz): id บอทสั้น + เวลาเป็นส่วนต่างจาก T
       PERF.sgap(m.T);NET.timeLeft=m.tl;NET.score=m.sc;const seen=new Set();
@@ -3385,13 +3580,16 @@ function netMsg(m){
       break}
     case'cut':
       if(m.v===NET.id&&player&&player.alive){let bi=8,bd=1e9;player.pts.forEach((q,i)=>{const d=(q.x-m.x)**2+(q.y-m.y)**2;if(d<bd){bd=d;bi=i}});cutSelf(player,Math.max(bi,8),true);texts.push({x:player.pts[0].x,y:player.pts[0].y-40,txt:m.by===0?'👑 โดนบอสชนขาด!':'💥 โดนร่างทองชนขาด!',t:2,c:'#ff5e5e'})}break;
-    case'frz':{booms.push({x:m.x,y:m.y,t:0,ice:1});const by=NET.players.get(m.by);if(player&&player.alive&&by&&!(by.team&&by.team===player.team)&&Math.hypot(player.pts[0].x-m.x,player.pts[0].y-m.y)<FREEZE_R){player.slow=FREEZE_T;sfx('freeze')}break}
+    case'frz':{booms.push({x:m.x,y:m.y,t:0,ice:1});const by=NET.players.get(m.by);if(player&&player.alive&&!cupWaitNow()&&by&&!(by.team&&by.team===player.team)&&Math.hypot(player.pts[0].x-m.x,player.pts[0].y-m.y)<FREEZE_R){player.slow=FREEZE_T;sfx('freeze')}break}
     case'horn':{const w=worms.find(o=>o.netId===m.by&&o.alive);hornHitMe(m);if(w&&player){const h=w.pts[0],d=Math.hypot(h.x-player.pts[0].x,h.y-player.pts[0].y);
       if(d<1600){hornSfx(m.k,1-d/1600);texts.push({x:h.x,y:h.y-55,txt:'📯',t:1.2,c:'#9be7ff'});if(hornPerk(m.k).r)booms.push({x:h.x,y:h.y,t:0,horn:hornPerk(m.k).r,k:m.k,seed:Math.random()*6});hornMarkRemote(h.x,h.y,m.k)}}break}
     case'kick':{const me=NET;NET=null;try{me.ws.close()}catch(e){}worms=worms.filter(w=>!w.isRemote&&!w.isP&&!w.isBot);hideKby();$('rwPop')&&$('rwPop').remove();toMenu();   // ไม่กดพร้อมทันเวลา → ถูกเชิญออก (12 พ.ย. 21:31)
       setTimeout(()=>openSheet('⏱ หมดเวลากดพร้อม',b=>{b.innerHTML=`<div class="help" style="font-size:15px;margin:6px 0 12px">คุณไม่ได้กด <b>✋ พร้อม</b> ก่อนหมดเวลานับถอยหลัง เลยถูกเชิญออกจากห้อง 2v2 และให้บอทเล่นแทน<br><br>อยากเล่นอีก เข้าห้อง 2v2 ใหม่ได้เลย แล้วกดพร้อมก่อนหมดเวลานะ</div><button class="btn team" id="kOk">ตกลง</button>`;b.querySelector('#kOk').onclick=()=>$('sheet').classList.add('hidden')}),120);break}
     case'left':{worms=worms.filter(o=>o.netId!==m.id);NET.players.delete(m.id);refreshSheet();break}
     case'end':netEnd(m);break;
+    case'cupEnd':{NET.phase='wait';specOff();NET.timeLeft=NET.timeLeft||0;if(!NET.spec){worms=worms.filter(w=>w.isRemote);netSpawnMe();player.ghost=player.safe=1}else specOn();cupResult(m);cupHudTick();break}
+    case'cupClosed':{const n=NET;NET=null;netBye(n.ws);worms=worms.filter(w=>!w.isRemote&&!w.isBot);specOff();toMenu();announce('🏁 แอดมินปิดห้องแข่งแล้ว');break}
+    case'cupAdm':NET.admin=true;cupUI();break;
   }
 }
 function setItems(it){goldItem=it.gold?{x:it.gold[0],y:it.gold[1]}:null;tgsItem=it.tgs?{x:it.tgs[0],y:it.tgs[1]}:null}
@@ -3427,7 +3625,7 @@ function gjNext(){const q=GJQ.shift(),el=$('gjBig');if(!q||!el){gjBusy=false;ret
   try{if(SND.on&&SND.ctx){if(hard)bossSfx('fanfare');else sfx('gold')}}catch(e){}
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.className='';el.innerHTML='';gjNext()},450)},GJ_SHOW)}
 function presClose(){if(PRES){const w=PRES;PRES=null;try{w.close()}catch(e){}}}
-function showInvite(m){if(NET&&!NET.ffa)return;const el=$('invTip'),esc=t=>String(t||'').replace(/[<>&]/g,'');INV_CODE=String(m.code||'');
+function showInvite(m){if(NET&&(!NET.ffa||NET.cup))return;const el=$('invTip'),esc=t=>String(t||'').replace(/[<>&]/g,'');INV_CODE=String(m.code||'');
   const mini=state==='play'||state==='dead';el.classList.toggle('mini',mini);   // กำลังเล่น = การ์ดเล็กชิดขวา
   el.querySelector('.it1').innerHTML=mini?'📨 <b></b> ชวน ⚔️ 2v2':'📨 <b></b> ชวนคุณเล่น ⚔️ 2v2';el.querySelector('.it1 b').textContent=m.from||'ผู้เล่น';
   el.querySelector('.it2').textContent=(mini?'ห้อง '+esc(m.code)+' · '+(m.n|0)+'/4 คน':'ห้อง '+esc(m.code)+' · มีคนอยู่ '+(m.n|0)+'/4')+(mode==='stage'?(mini?' · เข้าร่วม = ออกจากด่าน':' · กดเข้าร่วม = ออกจากด่านนี้'):NET&&NET.ffa&&state==='play'?(mini?' · เข้าร่วม = จบรอบนี้':' · กดเข้าร่วม = จบรอบนี้ (ไม่หักแต้ม)'):'');
@@ -3494,7 +3692,7 @@ function renderVsResult(b){
 }
 function netSpawnMe(sp){hideKby();LAST_KILLER=null;
   let x,y,a;if(sp){[x,y,a]=sp}else{const t=NET.me&&NET.me.team;[x,y]=farSpot(600,700,t?(t==='A'?Math.PI:0):undefined);a=Math.atan2(-y,-x)+rnd(-.6,.6)}   // เกิดใหม่: ห่างจากทุกคัน หันเข้ากลางสนาม
-  player=new Worm(playerName(),curSkin(),x,y,true,{...myLook(),a});player.team=NET.me?NET.me.team:null;player.netId=NET.id;player.rk=myRank();player.ghost=SPAWN_GHOST;input.angle=a;
+  player=new Worm(NET.cup&&NET.me?NET.me.name:playerName(),curSkin(),x,y,true,{...myLook(),a});player.team=NET.me?NET.me.team:null;   // ห้องแข่ง: ชื่อพนักงานที่ยืนยันplayer.netId=NET.id;player.rk=myRank();player.ghost=SPAWN_GHOST;input.angle=a;
   worms=worms.filter(w=>!w.isP);worms.push(player);cam.x=x;cam.y=y;state='play';NET.respawnT=0;
   $('snd').classList.remove('hidden');$('setGame').classList.remove('hidden');$('fsGame')&&$('fsGame').classList.remove('hidden');lastBtn='';updBtns();
 }
@@ -3558,6 +3756,7 @@ function netUpdate(w,dt){
 }
 function netTick(dt){
   if(!NET)return;netWatch();if(!NET)return;
+  if(cupWaitNow()&&player&&player.alive){player.ghost=Math.max(player.ghost||0,.5);player.safe=Math.max(player.safe||0,.5)}   // 🏆 ห้องรอ: ทุกคนเป็นผี ชนกันไม่ตาย
   if(NET.reconn&&player&&player.alive){player.safe=Math.max(player.safe||0,.3);player.ghost=Math.max(player.ghost||0,.3)}   // ระหว่างต่อใหม่: รถไฟคนอื่นค้างบนจอ → ไม่ให้ชนตาย
   NET.timeLeft=Math.max(0,NET.timeLeft-dt);
   if(player&&!player.alive&&NET.respawnT>0){NET.respawnT-=dt;if(NET.respawnT<=0&&NET.phase==='play'){const sc=player.kills,kp=player.kPaid;netSpawnMe();player.kills=sc;player.kPaid=kp;player.safe=2.5}}
@@ -3567,6 +3766,7 @@ function netTick(dt){
     if(NET.q.eat.length)o.eat=NET.q.eat;if(netSend(o)&&o.eat)NET.q.eat=[]}   // ส่งไม่ได้ (กำลังต่อใหม่) → เก็บพลอยที่กินไว้ส่งรอบหน้า
 }
 function netEnd(m){
+  if(NET.cup){cupMatchEnd(m);return}   // 🏆 นัดในสายแข่ง 2v2: ไม่มีเหรียญ/RP → สรุปผลนัด แล้วกลับหน้าสายแข่ง
   perfSend('vs');NET.phase='lobby';state='lobby';const my=NET.me?NET.me.team:'A',win=m.winner===my;
   const rw={len:0,kill:0,kills:0,win:win?50:0,draw:m.winner==='draw',ok:!!player};
   if(player){rw.len=Math.floor(player.maxMass/10);rw.kills=player.kills;rw.kill=player.kills*5;addCoins(rw.len+rw.kill+rw.win);if(win||m.winner==='draw')addRP(gameRP(0,player.kills,win?15:0,1));else addRP(Math.min(0,player.kills*2-vsLoss(rankOf(prof.rp).t)));   /* 2v2: RP = กำจัด×2 + ชนะ 15 · เสมอ = กำจัด×2 · ทีมแพ้ = กำจัด×2 − (5+3×ขั้น) ไม่เกิน 0 (เจ้าของสั่ง 13 พ.ย. 20:1x · เดิมแพ้ 0) · ไม่คิดความยาว */track('games');track('vsGames');if(win)track('teamWin');saveProf()}
@@ -3576,6 +3776,16 @@ function netEnd(m){
   openSheet(m.winner==='draw'?'🤝 เสมอ!':win?'🏆 ทีมคุณชนะ!':'😢 ทีมคุณแพ้',renderVsResult);
   if(rw.ok)setTimeout(()=>vsRewardPop(rw,win),450);
 }
+function cupMatchEnd(m){perfSend('bk');NET.phase='done';state='lobby';specOff();const my=NET.me&&NET.me.team,win=!!my&&m.winner===my;
+  player=null;worms=[];bb.classList.add('hidden');$('bomb').classList.add('hidden');$('horn').classList.add('hidden');
+  const tn={A:'🔴 ทีมแดง',B:'🔵 ทีมน้ำเงิน'},ps=(m.players||[]).filter(p=>p.team),until=performance.now()+12000;
+  const back=()=>{clearInterval(tm);netLeave(true);toMenu();cupOpenWs();openSheet('🤝 สายแข่ง 2v2',renderBk)};
+  openSheet(!my?'🏁 นัดนี้จบแล้ว':win?'🏆 ทีมคุณชนะ!':'😢 ทีมคุณแพ้',b=>{b.innerHTML=`<div class="vsres"><div class="vsrh" style="font-size:22px">${tn[m.winner]} ชนะ!</div>
+    <div class="vsrn" style="color:${!my?'#ffd23f':win?'#7cfc9a':'#ff8a8a'}">${!my?'ผู้ชนะเข้ารอบต่อไป':win?'ผ่านเข้ารอบต่อไป 🎉':'ตกรอบแล้ว · ดูคู่อื่นแข่งต่อได้'}</div>
+    <div class="teams"><div class="tcol A${m.winner==='A'?' win':''}"><b>${tn.A}</b><div style="font-size:26px;font-weight:700">${m.A}</div><small>กำจัด</small></div><div class="tcol B${m.winner==='B'?' win':''}"><b>${tn.B}</b><div style="font-size:26px;font-weight:700">${m.B}</div><small>กำจัด</small></div></div>
+    ${ps.map(p=>`<div class="vsrp"><span style="color:${TEAM_COL[p.team]}">${p.bot?'🤖 ':'🚂 '}${escH(p.name)}${p.id===NET.id?' (คุณ)':''}</span><span>💀 ${p.kills} · ยาว ${Math.floor(p.maxLen)}</span></div>`).join('')}
+    <button class="btn cup" id="bkBackE">‹ กลับไปสายแข่ง <small id="bkBackT"></small></button></div>`;b.querySelector('#bkBackE').onclick=back});
+  const tm=setInterval(()=>{const e=$('bkBackT');if(!e||!e.isConnected){clearInterval(tm);return}const n=Math.ceil((until-performance.now())/1000);if(n<=0)back();else e.textContent='('+n+')'},300)}
 // ===== ป๊อปอัปรางวัลตอนจบ 2v2 (เจ้าของสั่ง 12 พ.ย. 00:49) — บอกว่าได้อะไรเท่าไหร่ =====
 const rwRow=(ic,t,v,c)=>`<div class="rwr"><span>${ic} ${t}</span><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
 // ป๊อปอัปรางวัลทั่วไป (ผจญภัยผ่านด่าน ฯลฯ): {head,total,rows:[[ไอคอน,ข้อความ,ค่า,สี?]],note}

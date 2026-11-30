@@ -283,6 +283,7 @@ function eat(S, room) {
 }
 
 function fill(S, room, dt) {
+  if (room.noBots) return;   // 🏆 ห้องแข่ง ทุกคนสู้กัน (30 พ.ย.): ไม่มีบอท/บอสเลย
   const live = [...room.bots.values()].filter(b => b.alive && !b.isBoss);
   if (room.ffa) {
     const want = Math.max(0, FFA_MAX - room.players.size); let n = live.length;
@@ -299,6 +300,7 @@ function fill(S, room, dt) {
       else if (mine.length < want) { S.vsT[t] -= dt; if (S.vsT[t] <= 0) { for (let i = mine.length; i < want; i++) spawnBot(room, { team: t }); S.vsT[t] = VS_RESPAWN; } } else S.vsT[t] = VS_RESPAWN; }
     // 🎯 นักล่ากลาง (เจ้าของสั่ง 12 พ.ย. 01:22 "2v2 ให้มีบอทไล่ฆ่าทั้ง 2 ทีม"): ไม่มีทีม ไล่ฆ่าทุกคนทั้งทีมแดง/น้ำเงิน · ตายแล้วเกิดใหม่ใน 6 วิ · แต้มที่มันทำไม่เข้าทีมไหน
     const hn = live.filter(b => b.hunter).length;
+    if (room.cup) return;   // 🏆 สายแข่ง 2v2: ไม่มีนักล่ากลาง (เติมบอทเฉพาะทีมที่คนไม่ครบ)
     if (hn < VS_HUNTERS) { S.vsT.H = (S.vsT.H ?? 4) - dt; if (S.vsT.H <= 0) { for (let i = hn; i < VS_HUNTERS; i++) spawnBot(room, { hunter: true }); S.vsT.H = VS_HUNT_RESPAWN; } } else S.vsT.H = VS_HUNT_RESPAWN;
   }
 }

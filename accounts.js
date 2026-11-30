@@ -510,4 +510,4 @@ async function handleApi(req, res, p) {
     return out(503, { err: 'ระบบบัญชีมีปัญหาชั่วคราว ลองใหม่อีกครั้ง' });
   }
 }
-module.exports = { handleApi, storeKind: () => store.kind, tokenUser, addPlay, reviewOf, setServerPerf };
+module.exports = { handleApi, storeKind: () => store.kind, tokenUser, addPlay, reviewOf, setServerPerf, isAdminName: l => !!l && ADMINS.has(l) };

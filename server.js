@@ -4,7 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
-const { handleApi, tokenUser, addPlay, setServerPerf } = require('./accounts');
+const { handleApi, tokenUser, addPlay, setServerPerf, isAdminName } = require('./accounts');
 // ---------- 📈 ความลื่นฝั่งเซิร์ฟเวอร์ (14 พ.ย.): เวลาที่ใช้ต่อ tick + tick มาช้ากว่ากำหนดเท่าไหร่ + event loop สะดุด · ผู้ดูแลดูได้ในหน้า 🛡️ ----------
 const { monitorEventLoopDelay } = require('perf_hooks');
 const ELD = monitorEventLoopDelay({ resolution: 10 }); ELD.enable();
@@ -24,7 +24,10 @@ process.on('uncaughtException', e => console.error('uncaught', e && e.stack || e
 
 const PORT = process.env.PORT || 3000;
 const R2 = 2200, RF = 4370;  // รัศมีสนาม: 2v2 / free-for-all (ffa 3000→3800 เจ้าของสั่ง 11 พ.ย. · 3800→4370 (+15%, พื้นที่ ×1.32) เจ้าของสั่ง 13 พ.ย. 10:26 → ของ ×1.32 · 40 ขบวน)
-const CFG = { vs: { R: R2, food: 700, white: 40, pu: 10, max: 4 }, ffa: { R: RF, food: 2960, white: 127, pu: 34, max: 40 } };   // ออนไลน์: โลกละ 40 คน (ขาดเติมบอท)
+const CFG = { vs: { R: R2, food: 700, white: 40, pu: 10, max: 4 }, ffa: { R: RF, food: 2960, white: 127, pu: 34, max: 40 } };
+// 🏆 ห้องแข่งขัน (เจ้าของสั่ง 30 พ.ย.): ทุกคนสู้กัน = ไม่มีบอท · ห้องรอชนกันไม่ตาย · แอดมินกดเริ่ม · ตายแล้วไม่เกิดใหม่ (ดูคนอื่นแทน) · คนสุดท้ายที่รอดชนะ · วงหดบีบให้จบ
+const CUP_R = +process.env.CUP_R || 3000, CUP_T = +process.env.CUP_SECS || 420, CUP_SHRINK = Math.min(CUP_T, +process.env.CUP_SHRINK || 300), CUP_MIN = .15;
+CFG.cup = { R: CUP_R, food: 1400, white: 70, pu: 16, max: 80 };   // ออนไลน์: โลกละ 40 คน (ขาดเติมบอท)
 const DIFFS = ['easy', 'normal', 'hard'];
 const MATCH = +process.env.MATCH_SECS || 300;   // วินาทีต่อแมตช์
 const SHRINK = Math.min(120, Math.round(MATCH * .4));   // วงเริ่มหดเมื่อเหลือกี่วินาที
@@ -66,7 +69,7 @@ const server = http.createServer((req, res) => {
   if (p === '/wsinfo') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ deflate: !!DEFLATE, ...WSZ, resume: RS })); }
   if (p === '/version') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ v: VERSION, boot: BOOT, reset: resetAt ? Math.max(0, Math.ceil((resetAt - Date.now()) / 1000)) : 0 })); }
   if (p === '/online') {   // 🌍 คนจริงที่กำลังเล่นแต่ละโหมด (ปุ่มเลือกโหมดในเกม)
-    const n = { easy: 0, normal: 0, hard: 0 }; for (const r of rooms.values()) if (r.ffa) n[r.diff] = (n[r.diff] || 0) + r.players.size;
+    const n = { easy: 0, normal: 0, hard: 0 }; for (const r of rooms.values()) if (r.ffa && !r.cup) n[r.diff] = (n[r.diff] || 0) + r.players.size;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify(n)); }
   if (p === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
   // ย้ายเซิร์ฟเวอร์: ตั้ง env REDIRECT_TO=https://ที่อยู่ใหม่ แล้วลิงก์เก่าจะพาไปที่ใหม่เอง (เก็บ ?w=โค้ดโลก ไว้ด้วย)
@@ -87,7 +90,8 @@ const server = http.createServer((req, res) => {
 const rooms = new Map();
 let nextId = 1;
 const rnd = (a, b) => a + Math.random() * (b - a);
-const arena = room => !room.ffa && room.phase === 'play' && room.timeLeft < SHRINK ? room.cfg.R * (.3 + .7 * Math.max(0, room.timeLeft) / SHRINK) : room.cfg.R;
+const arena = room => room.cup === 'ffa' ? (room.phase === 'play' && room.timeLeft < CUP_SHRINK ? room.cfg.R * (CUP_MIN + (1 - CUP_MIN) * Math.max(0, room.timeLeft) / CUP_SHRINK) : room.cfg.R)
+  : !room.ffa && room.phase === 'play' && room.timeLeft < SHRINK ? room.cfg.R * (.3 + .7 * Math.max(0, room.timeLeft) / SHRINK) : room.cfg.R;
 // พลอย/เพชรขาว: กระจุกกลางสนามมากกว่าขอบ (เจ้าของขอ) · r = u^0.8 → ครึ่งในของสนามได้ ~42% ของพลอย (เดิม 25%), ขอบนอก 20% ได้ ~24% (เดิม 36%)
 const GEM_POW = 0.8;
 function gemIn(room, m) { for (let i = 0; ; i++) { const a = Math.random() * Math.PI * 2, r = Math.pow(Math.random(), GEM_POW) * Math.max(50, arena(room) - m), x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r);
@@ -96,6 +100,7 @@ function randIn(room, m) { for (let i = 0; ; i++) { const a = Math.random() * Ma
   if (!room.rocks || i > 8 || !botsim.rockHit(room, x, y, 60)) return [x, y]; } }
 function send(ws, o) { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
 function bcast(room, o, except) { const s = JSON.stringify(o); for (const p of room.players.values()) if (p.ws !== except && p.ws.readyState === 1) p.ws.send(s); }
+const racers = room => [...room.players.values()].filter(p => !p.spec);   // คนที่แข่งจริง (ไม่นับคนดู/แอดมิน)
 const clean = (s, n) => String(s || '').replace(/[<>&]/g, '').slice(0, n);
 
 const DROP_TTL = 30;   // พลอยที่หล่นตอนตายอยู่ได้ 30 วินาที ถ้าไม่มีใครเก็บจะหายไป
@@ -120,14 +125,14 @@ const foodsNow = room => { const now = Date.now(); return [...room.foods.values(
 function newWhite(room) { const [x, y] = gemIn(room, 60); const w = [room.nid++, x, y]; room.whites.set(w[0], w); return w; }
 function newPu(room) { const [x, y] = randIn(room, 150); const p = [room.nid++, x, y, PU_KEYS[(Math.random() * PU_KEYS.length) | 0]]; room.pups.set(p[0], p); return p; }
 
-function getRoom(code, ffa, diff) {
+function getRoom(code, ffa, diff, extra) {
   const key = (ffa ? 'F:' : 'V:') + code;
   let r = rooms.get(key);
   if (!r) {
-    const cfg = ffa ? CFG.ffa : CFG.vs;
+    const cfg = extra && extra.cfg || (ffa ? CFG.ffa : CFG.vs);
     r = { key, code, ffa, diff: ffa && DIFFS.includes(diff) ? diff : 'normal', cfg, arena,   // arena = รัศมีวงตอนนี้ (หดใน 2v2) — botsim ใช้หลบขอบ/ปิดอุโมงค์ ต้องตรงกับที่ผู้เล่นเห็น
       players: new Map(), foods: new Map(), whites: new Map(), pups: new Map(), items: { tgs: null, gold: null },
-      timers: { tgs: 30, gold: 50 }, phase: ffa ? 'play' : 'lobby', timeLeft: MATCH, nid: 1, bots: new Map(), exp: new Map() };
+      timers: { tgs: 30, gold: 50 }, phase: ffa ? 'play' : 'lobby', timeLeft: MATCH, nid: 1, bots: new Map(), exp: new Map(), ...(extra || {}) };
     if (ffa && r.diff === 'hard') r.rocks = botsim.buildRocks(cfg.R, code);   // 🪨 Hard: หินในสนาม (ชน = ตาย)
     for (let w = 0; w < cfg.food;) w += isJewel(newFood(r)) ? JEWEL_V : 1;
     for (let i = 0; i < cfg.white; i++) newWhite(r);
@@ -136,7 +141,7 @@ function getRoom(code, ffa, diff) {
   }
   return r;
 }
-const pubPlayers = room => [...room.players.values()].map(p => ({ id: p.id, name: p.name, team: p.team, host: p.host, skin: p.skin, loco: p.loco, smoke: p.smoke, wag: p.wag, kfx: p.kfx, title: p.title, rk: p.rk, ready: !!p.ready }));
+const pubPlayers = room => [...room.players.values()].map(p => ({ id: p.id, name: p.name, team: p.team, host: p.host, skin: p.skin, loco: p.loco, smoke: p.smoke, wag: p.wag, kfx: p.kfx, title: p.title, rk: p.rk, ready: !!p.ready, ...(p.spec ? { spec: 1 } : {}), ...(p.out ? { out: 1 } : {}) }));
 const pubBots = room => [...room.bots.values()].map(b => b.info);
 // บอททั้งหมดรันบนเซิร์ฟเวอร์ (botsim.js) — หัวหน้าห้องมีไว้กดเริ่มแมตช์ 2v2 เท่านั้น
 function clearBots(room) { room.deadBots = 0; const had = room.bots.size; botsim.clear(room); if (had) bcast(room, { t: 'bclr' }); }
@@ -152,12 +157,12 @@ function announceJoin(me, room, ws) {
   if (gjLast.size > 1000) gjLast.clear(); gjLast.set(k, now);
   // ประกาศเฉพาะคนที่กำลังเล่นโหมดเดียวกัน (ทุกโลกของโหมดนั้น รวมโลกเดียวกัน) · หน้าแรก/โหมดอื่น/2v2 ไม่เห็น (เจ้าของสั่ง 14 พ.ย. 12:01)
   const msg = JSON.stringify({ t: 'gj', name: me.name, d: room.diff });
-  for (const r of rooms.values()) if (r.ffa && r.diff === room.diff) for (const p of r.players.values()) if (p !== me && p.ws.readyState === 1) p.ws.send(msg);
+  for (const r of rooms.values()) if (r.ffa && !r.cup && r.diff === room.diff) for (const p of r.players.values()) if (p !== me && p.ws.readyState === 1) p.ws.send(msg);
 }
 const idle = new Map();   // ws → {name}
 const VS_CD = +process.env.VS_CD_MS || 30000, INVITE_CD = 15000;
-function availCount() { let n = idle.size; for (const r of rooms.values()) if (r.ffa) n += r.players.size; return n; }
-function inviteTargets() { const out = []; for (const ws of idle.keys()) out.push(ws); for (const r of rooms.values()) if (r.ffa) for (const p of r.players.values()) out.push(p.ws); return out; }
+function availCount() { let n = idle.size; for (const r of rooms.values()) if (r.ffa && !r.cup) n += r.players.size; return n; }
+function inviteTargets() { const out = []; for (const ws of idle.keys()) out.push(ws); for (const r of rooms.values()) if (r.ffa && !r.cup) for (const p of r.players.values()) out.push(p.ws); return out; }
 const lobby = room => { if (!room.ffa) room.avail = availCount();
   bcast(room, { t: 'lobby', players: pubPlayers(room), phase: room.phase, avail: room.ffa ? 0 : room.avail, cd: room.cdAt ? Math.max(0, room.cdAt - Date.now()) : 0 }); };
 function teamScore(room) {
@@ -173,7 +178,7 @@ function startMatch(room) {
   room.phase = 'play'; room.timeLeft = MATCH; room.items = { tgs: null, gold: null }; room.timers = { tgs: 30, gold: 50 };
   const spawns = {}; const per = { A: 0, B: 0 };
   for (const p of room.players.values()) {
-    flushAud(p); p.kills = 0; p.maxLen = 20; p.st = null; if (p.aud) p.aud.k0 = 0;
+    flushAud(p); p.kills = 0; p.maxLen = 20; p.st = null; if (p.aud) p.aud.k0 = 0; if (p.spec) continue;
     const side = p.team === 'A' ? Math.PI : 0, a = side + (per[p.team]++ ? .5 : -.5);
     spawns[p.id] = [Math.round(Math.cos(a) * room.cfg.R * .55), Math.round(Math.sin(a) * room.cfg.R * .55), +(side + Math.PI).toFixed(2)];
   }
@@ -184,15 +189,17 @@ function endMatch(room) {
   const sc = teamScore(room);
   // ผู้ชนะ = ทีมที่กำจัดได้มากกว่า (ตรงกับตัวเลขบนป้ายกลางจอ · เจ้าของเลือก 13 พ.ย.) · กำจัดเท่ากัน → ดูความยาวรวมของคนที่ยังมีชีวิต · เท่ากันอีก = เสมอ
   const A = sc.A.k, B = sc.B.k, lA = Math.floor(sc.A.l), lB = Math.floor(sc.B.l);
-  const winner = A > B ? 'A' : B > A ? 'B' : lA > lB ? 'A' : lB > lA ? 'B' : 'draw';
-  const ps = [...room.players.values()];
+  let winner = A > B ? 'A' : B > A ? 'B' : lA > lB ? 'A' : lB > lA ? 'B' : 'draw';
+  if (room.cup === 'bk' && winner === 'draw') winner = Math.random() < .5 ? 'A' : 'B';   // 🏆 สายแข่ง: เสมอเป๊ะ (กำจัด+ความยาวเท่ากัน) → จับฉลาก
+  const ps = racers(room);
   for (const p of ps) if (p.aud) { p.aud.g++; flushAud(p); }   // 1 แมตช์ 2v2 = 1 เกม
   let mvp = null, mv = -1; for (const p of ps) { const v = p.kills * 100 + p.maxLen; if (v > mv) { mv = v; mvp = p.id; } }
   const bots = [...room.bots.values()].filter(b => b.info.team && (!b.dead || b.kills)).map(b => ({ id: b.info.id, name: b.info.name, team: b.info.team, kills: b.kills || 0, maxLen: b.maxLen || 20, bot: true }));
   for (const b of bots) { const v = b.kills * 100 + b.maxLen; if (v > mv) { mv = v; mvp = b.id; } }
-  bcast(room, { t: 'end', winner, A, B, lA, lB, tie: A === B, mvp,
+  bcast(room, { t: 'end', winner, A, B, lA, lB, tie: A === B, mvp, ...(room.cup ? { cup: 1 } : {}),
     players: ps.map(p => ({ id: p.id, name: p.name, team: p.team, kills: p.kills, maxLen: p.maxLen })).concat(bots) });
   clearBots(room);
+  if (room.cup === 'bk') { room.phase = 'done'; bkReport(room, winner); setTimeout(() => closeRoom(room), 90000).unref(); return; }
   room.phase = 'lobby'; room.timeLeft = MATCH; room.items = { tgs: null, gold: null }; room.cdAt = null; room.endAt = Date.now(); for (const p of room.players.values()) { p.ready = false; p.inLobby = false; }
   lobby(room);
 }
@@ -212,67 +219,81 @@ wss.on('connection', (ws, req) => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!me) {
       if (m.t === 'idle') { idle.set(ws, { name: clean(m.name, 14) }); return; }   // เล่นผจญภัยอยู่ → รอรับคำชวน 2v2
-      if (m.t !== 'join') return;
+      if (m.t !== 'join') { cupMsg(ws, m); return; }   // 🏆 หน้าห้องแข่งขัน / สายแข่ง 2v2 (ยังไม่ได้อยู่ในห้องเกม)
       idle.delete(ws);
       // 📶 ต่อกลับเข้าห้องเดิม (17 พ.ย.): เน็ตขาดช่วงแล้วเครื่องต่อใหม่ → ได้ขบวนเดิม id เดิม (เก็บไว้ RESUME_MS หลังหลุด)
       if (m.resume) {
-        const r = rooms.get((m.mode === 'ffa' || m.mode === 'coop' ? 'F:' : 'V:') + clean(m.room, 8).toUpperCase()), p = r && r.players.get(m.resume.id | 0);
+        const r = rooms.get((m.mode === 'ffa' || m.mode === 'coop' || m.mode === 'cup' ? 'F:' : 'V:') + clean(m.room, 8).toUpperCase()), p = r && r.players.get(m.resume.id | 0);
         if (!p || !p.rkey || p.rkey !== String(m.resume.key || '')) { send(ws, { t: 'rsfail' }); return; }
         const old = p.ws; p.ws = ws; p.dcAt = 0; room = r; me = p; if (old && old !== ws) try { old.close(4002, 'resumed'); } catch (e) {}
         me.lastT = Date.now(); RS.ok++;
-        send(ws, { t: 'welcome', resumed: 1, id: me.id, rkey: me.rkey, R: room.cfg.R, mode: room.ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: SHRINK, phase: room.phase, timeLeft: room.timeLeft, players: pubPlayers(room),
+        send(ws, { t: 'welcome', resumed: 1, id: me.id, rkey: me.rkey, R: room.cfg.R, mode: room.ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: room.cup === 'ffa' ? CUP_SHRINK : SHRINK, phase: room.phase, timeLeft: room.timeLeft, players: pubPlayers(room), ...cupWel(room, me),
           foods: foodsNow(room), whites: [...room.whites.values()], pups: [...room.pups.values()], items: room.items, bots: pubBots(room), rocks: room.rocks });
         if (resetAt) send(ws, { t: 'reset', s: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)) });
         return;
       }
-      const ffa = m.mode === 'ffa' || m.mode === 'coop', d = DIFFS.includes(m.diff) ? m.diff : 'normal';   // 🌍 โลกออนไลน์ 3 โหมด easy/normal/hard (14 พ.ย.) · เข้าด้วยรหัสโลก = ใช้โหมดของโลกนั้น
+      const ffa = m.mode === 'ffa' || m.mode === 'coop' || m.mode === 'cup', d = DIFFS.includes(m.diff) ? m.diff : 'normal';
+      // 🏆 ห้องแข่ง ทุกคนสู้กัน: เข้าได้เฉพาะตอนแอดมินเปิดห้อง
+      if (m.mode === 'cup' && !(EV.ffa && rooms.get(EV.ffa.key) === EV.ffa)) { send(ws, { t: 'err', msg: 'ห้องแข่งยังไม่เปิด รอแอดมินเปิดห้องก่อนนะ', cup: 1 }); return; }
+      if (m.mode === 'cup') m.room = EV.ffa.code;   // 🌍 โลกออนไลน์ 3 โหมด easy/normal/hard (14 พ.ย.) · เข้าด้วยรหัสโลก = ใช้โหมดของโลกนั้น
       let code = clean(m.room, 8).toUpperCase().replace(/[^0-9A-Z]/g, '');
       if (ffa && !code) {   // จับคู่อัตโนมัติ: เข้าโลกที่ระดับความยากเดียวกันและยังไม่เต็ม ถ้าไม่มีก็เปิดโลกใหม่
-        const open = [...rooms.values()].find(r => r.ffa && r.diff === d && r.players.size < r.cfg.max);
+        const open = [...rooms.values()].find(r => r.ffa && !r.cup && r.diff === d && r.players.size < r.cfg.max);
         if (open) code = open.code; else do code = d[0].toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(); while (rooms.has('F:' + code));
       }
       code = code || 'PUBLIC';
       const fresh = !rooms.has((ffa ? 'F:' : 'V:') + code);
+      if (!ffa && (m.cupk || m.spec) && !rooms.has('V:' + code)) { send(ws, { t: 'err', msg: 'นัดแข่งนี้จบไปแล้ว', cup: 1 }); return; }
       room = getRoom(code, ffa, d);
-      if (room.players.size >= room.cfg.max) { send(ws, { t: 'err', msg: `ห้องนี้เต็มแล้ว (${room.cfg.max} คน) ลองรหัสห้องอื่น` }); room = null; return; }
+      // 🏆 สายแข่ง 2v2: นัดนี้ต้องเป็นของเราเท่านั้น (ทีมกำหนดไว้แล้ว) · คนอื่นเข้าได้แค่ดู · ชื่อ = ชื่อพนักงานที่ยืนยันไว้
+      let cupTeam = null, cupName = null, spec = !!m.spec && !!room.cup;
+      if (room.cup === 'bk' && !spec) { const mb = EV.bk && EV.bk.byKey.get(String(m.cupk || '')), t = mb && room.expect.get(mb.mid);
+        if (!t) { send(ws, { t: 'err', msg: 'นัดนี้ไม่ใช่ของคุณ — กด 👁 เพื่อดูการแข่งได้', cup: 1 }); room = null; return; }
+        for (const q of [...room.players.values()]) if (q.mid === mb.mid && q.ws !== ws) { q.kicked = true; room.players.delete(q.id); try { q.ws.close(4003, 'dup'); } catch (e) {} bcast(room, { t: 'left', id: q.id }); }   // เครื่องเดิมค้างอยู่ → ใช้เครื่องใหม่
+        cupTeam = t; cupName = mb.name; }
+      if (!spec && (room.cup ? racers(room).length : room.players.size) >= room.cfg.max) { send(ws, { t: 'err', msg: `ห้องนี้เต็มแล้ว (${room.cfg.max} คน) ลองรหัสห้องอื่น` }); room = null; return; }
       const nA = [...room.players.values()].filter(p => p.team === 'A').length;
-      me = { id: nextId++, ws, cz: !!m.cz, name: clean(m.name, 14) || 'ผู้เล่น', team: ffa ? null : nA <= room.players.size - nA ? 'A' : 'B',
+      me = { id: nextId++, ws, cz: !!m.cz, name: cupName || clean(m.name, 14) || 'ผู้เล่น', team: ffa || spec ? null : cupTeam || (nA <= room.players.size - nA ? 'A' : 'B'),
         host: room.players.size === 0, skin: Array.isArray(m.skin) ? m.skin.slice(0, 3).map(c => clean(c, 9)) : ['#ffd23f', '#ff8c42'],
         loco: clean(m.loco, 10), smoke: clean(m.smoke, 10), wag: clean(m.wag, 10), kfx: clean(m.kfx, 10), title: clean(m.title, 24), rk: Math.max(0, Math.min(30, m.rk | 0)), kills: 0, maxLen: 20, st: null, lastT: Date.now(), rkey: Math.random().toString(36).slice(2) + Date.now().toString(36) };
-      room.players.set(me.id, me); me.easy = room.ffa && room.diff === 'easy';
+      room.players.set(me.id, me); me.easy = room.ffa && room.diff === 'easy' || !!room.cup;   // ห้องแข่งไม่นับเข้าการตรวจรางวัล
+      if (room.cup) { me.host = false; me.spec = spec; me.out = room.cup === 'ffa' && room.phase === 'play' && !spec;   // เข้ามาตอนกำลังแข่ง = ดูอย่างเดียว
+        if (cupTeam) me.mid = EV.bk.byKey.get(String(m.cupk)).mid; }
       me.inLobby = true;
       // บัญชีที่ล็อกอิน: เซิร์ฟเวอร์จดเวลาเล่น/เกม/กำจัดที่เห็นเอง ไว้ตรวจโกงตอนแจกรางวัล (accounts.js reviewOf)
-      me.aud = { sec: 0, g: 0, k0: 0, ml: 0 }; if (m.tok) tokenUser(m.tok).then(l => { if (l && me) me.acct = l; }).catch(() => {});
+      me.aud = { sec: 0, g: 0, k0: 0, ml: 0 }; if (m.tok) tokenUser(m.tok).then(l => { if (l && me) { me.acct = l; if (isAdminName(l)) { me.admin = true; if (room && room.cup) send(ws, { t: 'cupAdm', v: 1 }); } } }).catch(() => {});
       if (!ffa && room.phase === 'lobby') room.cdAt = null;   // มีคนเข้ามาใหม่ → นับ 30 วิใหม่ให้เขา
-      send(ws, { t: 'welcome', id: me.id, rkey: me.rkey, R: room.cfg.R, mode: ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: SHRINK, phase: room.phase, timeLeft: room.timeLeft, players: pubPlayers(room),
+      send(ws, { t: 'welcome', id: me.id, rkey: me.rkey, R: room.cfg.R, mode: ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: room.cup === 'ffa' ? CUP_SHRINK : SHRINK, phase: room.phase, timeLeft: room.timeLeft, players: pubPlayers(room), ...cupWel(room, me),
         foods: foodsNow(room), whites: [...room.whites.values()], pups: [...room.pups.values()], items: room.items, bots: pubBots(room), rocks: room.rocks });
       if (resetAt) send(ws, { t: 'reset', s: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)) });
       lobby(room);
-      if (ffa && d !== 'easy') announceJoin(me, room, ws);   // ใครเข้าโหมด Normal/Hard → ทุกคนที่ออนไลน์เห็น (14 พ.ย.)
+      if (ffa && d !== 'easy' && !room.cup) announceJoin(me, room, ws);
+      if (room.cup) cupPush();   // ใครเข้าโหมด Normal/Hard → ทุกคนที่ออนไลน์เห็น (14 พ.ย.)
       return;
     }
     if (me.ws !== ws) return;   // ต่อใหม่ไปแล้ว ไม่รับจากสายเก่า
     switch (m.t) {
       case 'team':
-        if (room.ffa || room.phase !== 'lobby') break;
+        if (room.ffa || room.phase !== 'lobby' || room.cup) break;
         { const want = m.k === 'A' || m.k === 'B' ? m.k : me.team === 'A' ? 'B' : 'A';
           if (want !== me.team && [...room.players.values()].filter(p => p.team === want).length < TEAM_MAX) { me.team = want; lobby(room); } }
         break;
       case 'start':
-        if (!room.ffa && room.phase === 'lobby') {
+        if (!room.ffa && room.phase === 'lobby' && !room.cup) {
           const ps = [...room.players.values()];
           // คนเดียว = หัวหน้ากดเริ่มได้ · หลายคน = ต้องพร้อมทุกคนก่อน (ไม่งั้นรอนับถอยหลัง 30 วิ)
           if (resetAt) { send(ws, { t: 'err', msg: 'กำลังอัปเดตเวอร์ชันใหม่ เริ่มแมตช์ไม่ได้ รอสักครู่นะ' }); break; }
           if (ps.length === 1 ? me.host : ps.every(p => p.ready)) startMatch(room);   // คนไม่ครบ → เซิร์ฟเวอร์เติมบอทให้ทีมที่ขาด
         }
         break;
-      case 'bye': me.bye = true; break;   // ออกเอง (กดออก/ปิดหน้า) → ปิดสายแล้วเอาออกทันที ไม่ต้องรอต่อกลับ
+      case 'bye': me.bye = true; break;
+      case 'cupStart': case 'cupStop': case 'cupClose': if (me.admin) cupMsg(ws, m, true); break;   // แอดมินกดจากในห้องแข่ง   // ออกเอง (กดออก/ปิดหน้า) → ปิดสายแล้วเอาออกทันที ไม่ต้องรอต่อกลับ
       case 'inlobby': me.inLobby = true; break;   // เปิดหน้าห้องแล้ว (ไม่ได้ค้างหน้าสรุปผล)
       case 'ready':
         if (!room.ffa && room.phase === 'lobby') { me.ready = !!m.v; lobby(room); }
         break;
       case 'invite': {
-        if (room.ffa || room.phase !== 'lobby' || room.players.size >= room.cfg.max) break;
+        if (room.ffa || room.cup || room.phase !== 'lobby' || room.players.size >= room.cfg.max) break;
         const now = Date.now(); if (now - (room.invT || 0) < INVITE_CD) { send(ws, { t: 'invd', n: 0, wait: Math.ceil((INVITE_CD - now + room.invT) / 1000) }); break; }
         room.invT = now; const msg = JSON.stringify({ t: 'inv', code: room.code, from: me.name, n: room.players.size }); let n = 0;
         for (const w of inviteTargets()) if (w !== ws && w.readyState === 1) { w.send(msg); n++; }
@@ -304,6 +325,7 @@ wss.on('connection', (ws, req) => {
         if (kb && kb.info.team !== me.team) kb.kills = (kb.kills || 0) + 1;
         bcast(room, { t: 'kill', v: me.id, k: killer ? killer.id : kb ? kb.info.id : null }, ws);
         dropFoods(room, m.drop, m.v, DROP_TTL);
+        if (room.cup === 'ffa' && room.phase === 'play' && !me.out && !me.spec) { me.out = true; room.order.push(me.id); lobby(room); cupCheck(room); }
         break;
       }
       case 'drop': dropFoods(room, m.drop, m.v); break;
@@ -343,7 +365,10 @@ function dropPlayer(room, me) {
   if (room.players.get(me.id) !== me) return;
   room.players.delete(me.id);
   bcast(room, { t: 'left', id: me.id });
-  if (!room.players.size) { rooms.delete(room.key); return; }
+  if (room.cup === 'ffa' && room.phase === 'play' && !me.out && !me.spec) { me.out = true; room.order.push(me.id); cupCheck(room); }
+  if (room.cup === 'bk' && room.phase !== 'done' && !racers(room).length && room.made && Date.now() - room.made > BK_WAIT) bkForfeit(room);
+  if (room.cup) cupPush();
+  if (!room.players.size) { if (!room.keep) rooms.delete(room.key); return; }
   if (me.host) setHost(room, room.players.values().next().value); else lobby(room);
 }
 setInterval(() => { const now = Date.now();
@@ -377,11 +402,117 @@ function kickUnready(room) {
   if (out.some(p => p.host)) { const h = room.players.values().next().value; for (const q of room.players.values()) q.host = q === h; }
   return true;
 }
+// =====================================================================
+//  🏆 ห้องแข่งขัน (เจ้าของสั่ง 30 พ.ย. 2026) — แอดมิน (ชื่อใน ADMINS) เปิด/ปิดห้อง กดเริ่ม/จับคู่
+//  1) ⚔️ ทุกคนสู้กัน (EV.ffa): ห้องรอ = วิ่งเล่นได้ ชนกันไม่ตาย (ผี) → แอดมินกดเริ่ม → ตายแล้วไม่เกิดใหม่ (ดูคนที่เหลือ ◀ ▶) → คนสุดท้ายที่รอดชนะ
+//     ไม่มีบอท · วงหดในช่วง CUP_SHRINK วิสุดท้าย เหลือ 15% · ครบ CUP_T วิ = คนที่ยาวสุดในคนที่ยังรอดชนะ
+//  2) 🤝 สายแข่ง 2v2 (EV.bk): พนักงานกดเข้ามารวมกัน → แอดมินกดจับคู่ (สุ่มทีมละ 2 · คนเศษได้บอทเป็นคู่) → ทุกคนเห็นว่าคู่กับใคร
+//     → แอดมินกดเริ่ม → รอบละทุกนัดพร้อมกัน (ห้อง 2v2 แยกนัดละห้อง กติกา 2v2 เดิม ไม่มีนักล่ากลาง) → ผู้ชนะเจอกันจนได้แชมป์ · จำนวนทีมคี่ = ทีมสุดท้ายได้บาย
+//  ทั้งสองแบบ: ไม่นับเหรียญ/แรงก์/สถิติ · ชื่อที่แสดง = ชื่อพนักงานที่กรอกและยืนยันตอนเข้า (ไม่ใช่ชื่อบัญชี)
+// =====================================================================
+const EV = { ffa: null, bk: null }, CUPWS = new Set();
+const BK_WAIT = +process.env.BK_WAIT_MS || 20000;
+const cupWel = (room, me) => room.cup ? { cup: room.cup, spec: me.spec ? 1 : 0, out: me.out ? 1 : 0, cupT: CUP_T, ...(me.admin ? { admin: 1 } : {}) } : {};
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function cupView(ws) {
+  const f = EV.ffa && rooms.get(EV.ffa.key) === EV.ffa ? EV.ffa : null, B = EV.bk, my = B && ws.cupKey ? B.byKey.get(ws.cupKey) : null;
+  const rs = f ? racers(f) : [];
+  return { t: 'cupSt', admin: !!ws.cupAdmin,
+    ffa: f ? { open: 1, code: f.code, phase: f.phase, n: rs.length, alive: f.phase === 'play' ? rs.filter(p => !p.out).length : rs.length, last: f.last || null } : { open: 0 },
+    bk: B ? { open: 1, phase: B.phase, cur: B.cur, champ: B.champ,
+      members: [...B.members.values()].map(x => ({ mid: x.mid, name: x.name, on: !!(x.ws && x.ws.readyState === 1) })),
+      teams: B.teams.map(t => ({ tid: t.tid, m: t.m })),
+      rounds: B.rounds.map(r => r.map(x => ({ a: x.a, b: x.b, w: x.w, st: x.st, code: x.code }))),
+      you: my ? my.mid : 0 } : { open: 0 } };
+}
+let cupPushT = null;
+function cupPush() { if (cupPushT) return; cupPushT = setTimeout(() => { cupPushT = null; for (const ws of CUPWS) if (ws.readyState === 1) send(ws, cupView(ws)); else CUPWS.delete(ws); }, 60); }
+function closeRoom(room) { if (rooms.get(room.key) !== room) return; for (const p of room.players.values()) { p.kicked = true; try { p.ws.close(4004, 'closed'); } catch (e) {} } rooms.delete(room.key); }
+function cupMsg(ws, m, viaRoom) {
+  if (m.t === 'cupHello') { if (!CUPWS.has(ws)) ws.on('close', () => { CUPWS.delete(ws); cupPush(); }); CUPWS.add(ws); ws.cupKey = clean(m.ckey, 40);
+    const B = EV.bk, mb = B && B.byKey.get(ws.cupKey); if (mb) mb.ws = ws;
+    if (m.tok) tokenUser(m.tok).then(l => { ws.cupAdmin = isAdminName(l); send(ws, cupView(ws)); }).catch(() => send(ws, cupView(ws))); else send(ws, cupView(ws));
+    cupPush(); return; }
+  const admin = viaRoom || ws.cupAdmin, B = EV.bk;
+  switch (m.t) {
+    case 'bkJoin': { if (!B || B.phase !== 'gather' || !ws.cupKey) { send(ws, { t: 'cupErr', msg: B ? 'จับคู่ไปแล้ว เข้าร่วมไม่ทันรอบนี้ — กด 👁 ดูการแข่งได้' : 'สายแข่ง 2v2 ยังไม่เปิด' }); return; }
+      const name = clean(m.name, 14).trim(); if (name.length < 1) return;
+      let mb = B.byKey.get(ws.cupKey); if (!mb) { mb = { mid: B.nid++, key: ws.cupKey }; B.byKey.set(mb.key, mb); B.members.set(mb.mid, mb); }
+      mb.name = name; mb.ws = ws; cupPush(); return; }
+    case 'bkLeave': { const mb = B && B.byKey.get(ws.cupKey); if (mb && B.phase === 'gather') { B.byKey.delete(mb.key); B.members.delete(mb.mid); cupPush(); } return; }
+  }
+  if (!admin) return;   // ↓ แอดมินเท่านั้น
+  switch (m.t) {
+    case 'cupOpen':
+      if (m.k === 'ffa' && !(EV.ffa && rooms.get(EV.ffa.key) === EV.ffa)) { let code; do code = 'CUP' + Math.random().toString(36).slice(2, 4).toUpperCase(); while (rooms.has('F:' + code));
+        EV.ffa = getRoom(code, true, 'normal', { cfg: CFG.cup, cup: 'ffa', noBots: true, keep: true, phase: 'wait', timeLeft: CUP_T, order: [] }); }
+      if (m.k === 'bk' && !EV.bk) EV.bk = { phase: 'gather', members: new Map(), byKey: new Map(), nid: 1, teams: [], rounds: [], cur: -1, champ: null };
+      break;
+    case 'cupClose':
+      if (m.k === 'ffa' && EV.ffa) { const r = EV.ffa; EV.ffa = null; bcast(r, { t: 'cupClosed' }); setTimeout(() => closeRoom(r), 300); }
+      if (m.k === 'bk' && EV.bk) { for (const ws2 of CUPWS) send(ws2, { t: 'cupClosed', k: 'bk' }); EV.bk = null; }
+      break;
+    case 'cupStart': {   // ⚔️ ทุกคนสู้กัน: เริ่มแข่ง (ต้องมีคนแข่ง ≥ 2)
+      const r = EV.ffa; if (!r || r.phase !== 'wait') break; const cs = racers(r);
+      if (cs.length < 2) { send(ws, { t: 'cupErr', msg: 'ต้องมีผู้เข้าแข่งอย่างน้อย 2 คน' }); break; }
+      r.phase = 'play'; r.timeLeft = CUP_T; r.order = []; r.last = null; r.items = { tgs: null, gold: null }; r.timers = { tgs: 30, gold: 50 };
+      const spawns = {}, n = cs.length; shuffle(cs).forEach((p, i) => { const a = i / n * Math.PI * 2; spawns[p.id] = [Math.round(Math.cos(a) * r.cfg.R * .62), Math.round(Math.sin(a) * r.cfg.R * .62), +(a + Math.PI).toFixed(2)]; p.out = false; p.kills = 0; p.maxLen = 20; });
+      bcast(r, { t: 'start', spawns, timeLeft: CUP_T, players: pubPlayers(r), cup: 1 }); bcast(r, { t: 'it', items: r.items }); break; }
+    case 'cupStop': if (EV.ffa && EV.ffa.phase === 'play') cupFinish(EV.ffa); break;   // แอดมินหยุดรอบนี้ → คนยาวสุดในคนที่รอดชนะ
+    case 'bkPair': {   // จับคู่ (หรือจับใหม่) — ทุกคนเห็นว่าคู่กับใครก่อน แล้วแอดมินค่อยกดเริ่ม
+      if (!B || (B.phase !== 'gather' && B.phase !== 'paired')) break; const ms = shuffle([...B.members.keys()]);
+      if (ms.length < 3) { send(ws, { t: 'cupErr', msg: 'ต้องมีอย่างน้อย 3 คน (2 ทีม) ถึงจะจับคู่ได้' }); break; }
+      B.teams = []; for (let i = 0; i < ms.length; i += 2) B.teams.push({ tid: B.teams.length + 1, m: [ms[i], ms[i + 1] || 0] });   // 0 = บอทเป็นคู่ (คนเศษ)
+      B.rounds = [bkRound(B.teams.map(t => t.tid))]; B.cur = -1; B.phase = 'paired'; B.champ = null; break; }
+    case 'bkUnpair': if (B && B.phase === 'paired') { B.teams = []; B.rounds = []; B.phase = 'gather'; } break;
+    case 'bkStart': {   // เริ่มรอบแรก / รอบถัดไป
+      if (!B) break;
+      if (B.phase === 'paired') { B.cur = 0; bkLaunch(B); }
+      else if (B.phase === 'between') { const win = B.rounds[B.cur].map(x => x.w); B.rounds.push(bkRound(win)); B.cur++; bkLaunch(B); }
+      break; }
+    case 'bkKick': if (B && B.phase === 'gather') { const mb = B.members.get(m.mid | 0); if (mb) { B.members.delete(mb.mid); B.byKey.delete(mb.key); } } break;
+    default: return;
+  }
+  cupPush();
+}
+const bkRound = tids => { const r = []; for (let i = 0; i < tids.length; i += 2) r.push({ a: tids[i], b: tids[i + 1] || null, w: tids[i + 1] ? null : tids[i], st: tids[i + 1] ? 'wait' : 'bye', code: null }); return r; };
+function bkLaunch(B) {   // สร้างห้อง 2v2 ให้ทุกนัดของรอบนี้ แล้วเรียกคนของแต่ละนัดเข้าห้อง
+  B.phase = 'round';
+  for (const x of B.rounds[B.cur]) { if (x.st === 'bye') continue;
+    let code; do code = 'K' + Math.random().toString(36).slice(2, 6).toUpperCase(); while (rooms.has('V:' + code));
+    const ta = B.teams[x.a - 1], tb = B.teams[x.b - 1], expect = new Map();
+    for (const mid of ta.m) if (mid) expect.set(mid, 'A'); for (const mid of tb.m) if (mid) expect.set(mid, 'B');
+    getRoom(code, false, 'normal', { cup: 'bk', bkm: x, expect, made: Date.now(), keep: true }); x.code = code; x.st = 'ready';
+    for (const mid of expect.keys()) { const mb = B.members.get(mid); if (mb && mb.ws) send(mb.ws, { t: 'bkGo', code }); } }
+  bkCheck(B);
+}
+function bkReport(room, winner) { const x = room.bkm, B = EV.bk; if (!x || x.w) return; x.w = winner === 'B' ? x.b : x.a; x.st = 'done'; if (B && B.rounds[B.cur] && B.rounds[B.cur].includes(x)) bkCheck(B); cupPush(); }
+function bkForfeit(room) {   // นัดที่ไม่มีใครมาเลย / ทุกคนหลุด → ตัดสินจากคะแนนตอนนี้ (ไม่มี = จับฉลาก)
+  if (room.phase === 'done') return; const sc = teamScore(room), w = sc.A.k !== sc.B.k ? (sc.A.k > sc.B.k ? 'A' : 'B') : Math.random() < .5 ? 'A' : 'B';
+  room.phase = 'done'; clearBots(room); bkReport(room, w); setTimeout(() => closeRoom(room), 5000).unref(); }
+function bkCheck(B) { const r = B.rounds[B.cur]; if (!r || r.some(x => !x.w)) return;
+  const win = r.map(x => x.w); if (win.length === 1) { B.champ = win[0]; B.phase = 'done'; } else B.phase = 'between'; }
+function cupCheck(room) { const alive = racers(room).filter(p => !p.out); if (alive.length <= 1) cupFinish(room, alive[0]); cupPush(); }
+function cupFinish(room, w) {   // จบรอบ ⚔️ ทุกคนสู้กัน → ประกาศผล แล้วกลับเป็นห้องรอ
+  if (room.phase !== 'play') return;
+  const cs = racers(room), alive = cs.filter(p => !p.out).sort((a, b) => ((b.st && b.st.m) || 0) - ((a.st && a.st.m) || 0));
+  if (!w) w = alive[0] || null;
+  const byId = new Map(cs.map(p => [p.id, p])), seq = [...alive, ...room.order.slice().reverse().map(id => byId.get(id)).filter(Boolean)];
+  const rank = seq.map((p, i) => ({ id: p.id, name: p.name, kills: p.kills, len: Math.floor(p.maxLen), p: i + 1, alive: !p.out ? 1 : 0 }));
+  room.last = { win: w ? w.name : null, n: cs.length, at: Date.now() };
+  bcast(room, { t: 'cupEnd', win: w ? { id: w.id, name: w.name } : null, rank });
+  room.phase = 'wait'; room.timeLeft = CUP_T; room.order = []; room.items = { tgs: null, gold: null }; bcast(room, { t: 'it', items: room.items });
+  for (const p of room.players.values()) p.out = false;
+  lobby(room); cupPush();
+}
 // ---------- ห้อง 2v2 ที่รออยู่: นับถอยหลัง 30 วิเมื่อมีคนจริง ≥ 2 · อัปเดตจำนวนคนที่ชวนได้ ----------
 setInterval(() => {
   const av = availCount(), now = Date.now();
   for (const room of rooms.values()) {
     if (room.ffa || room.phase !== 'lobby') continue;
+    if (room.cup === 'bk') { const got = new Set(racers(room).map(p => p.mid));   // 🏆 นัดในสายแข่ง: เริ่มเองเมื่อคนของนัดนี้มาครบ หรือรอครบ BK_WAIT (คนที่ไม่มา = บอทเล่นแทน)
+      if ([...room.expect.keys()].every(k => got.has(k)) || now - room.made > BK_WAIT) { if (got.size) { startMatch(room); room.bkm.st = 'play'; cupPush(); } else bkForfeit(room); }
+      continue; }
     let ch = room.avail !== av;
     // นับถอยหลังเมื่อคนจริง ≥2 และทุกคนอยู่หน้าห้องแล้ว (ไม่ดึงคนที่ยังดูหน้าสรุปผลเข้าแมตช์ใหม่) หรือจบแมตช์ไปเกิน 45 วิ · ระหว่างอัปเดตไม่เริ่ม
     const inL = [...room.players.values()].every(p => p.inLobby) || now - (room.endAt || 0) > 45000;
@@ -395,8 +526,8 @@ setInterval(() => {
 setInterval(() => {
   const t0 = performance.now(), lag = SP.lastT ? Math.max(0, t0 - SP.lastT - TICK * 1000) : 0; SP.lastT = t0;
   for (const room of rooms.values()) {
-    if (room.phase !== 'play') continue;
-    if (!room.ffa) room.timeLeft -= TICK;
+    if (room.phase !== 'play' && room.phase !== 'wait') continue;   // wait = ห้องแข่งรอแอดมินกดเริ่ม (วิ่งเล่นได้ ชนกันไม่ตาย)
+    if (!room.ffa || room.cup === 'ffa' && room.phase === 'play') room.timeLeft -= TICK;
     // พลอยจากการตายที่หมดเวลา → ลบทิ้ง
     if (room.exp.size) { const now = Date.now(), gone = [];
       for (const [id, t] of room.exp) if (t <= now) { room.exp.delete(id); if (room.foods.delete(id)) gone.push(id); }
@@ -410,7 +541,7 @@ setInterval(() => {
     if (room.whites.size < cfg.white && Math.random() < .1) bcast(room, { t: 'wa', w: [newWhite(room)] });
     if (room.pups.size < cfg.pu && Math.random() < .03) bcast(room, { t: 'pa', p: [newPu(room)] });
     for (const k of ['tgs', 'gold']) {
-      if (!room.items[k]) { room.timers[k] -= TICK; if (room.timers[k] <= 0) { room.items[k] = randIn(room, 300); bcast(room, { t: 'it', items: room.items }); } }
+      if (!room.items[k] && room.phase === 'play') { room.timers[k] -= TICK; if (room.timers[k] <= 0) { room.items[k] = randIn(room, 300); bcast(room, { t: 'it', items: room.items }); } }
     }
     // บอท: คิด + ขยับ + ชน + กิน บนเซิร์ฟเวอร์
     try { botsim.step(room, TICK, bcast, dropFoods); } catch (e) { console.error('botsim error in room', room.key, e && e.stack || e); }   // บอทพังห้องเดียว ไม่ให้ล่มทั้งเซิร์ฟเวอร์
@@ -422,6 +553,7 @@ setInterval(() => {
     let sL = null, sC = null;
     for (const pl of room.players.values()) if (pl.ws.readyState === 1) pl.ws.send(pl.cz ? (sC || (sC = JSON.stringify({ t: 's', p: pc, T, tl, sc }))) : (sL || (sL = JSON.stringify({ t: 's', p, tl, sc }))));
     if (!room.ffa && room.timeLeft <= 0) endMatch(room);
+    if (room.cup === 'ffa' && room.phase === 'play' && room.timeLeft <= 0) cupFinish(room);
   }
   spRec(performance.now() - t0, lag);
 }, TICK * 1000);

@@ -147,7 +147,9 @@ ok(ms < 8, 'เวลาคำนวณต่อ tick ' + ms.toFixed(2) + ' ms (
 { const r = mkRoom(false); r.arena = () => 2200;
   r.players.set(1, { id: 1, team: 'A', kills: 0, st: { x: -900, y: 0, a: 0, m: 30, f: 4 } });
   step(r, 140); const h = live(r).find(b => b.hunter), tb = live(r).find(b => b.team === 'B');
-  h.safe = h.ghost = tb.safe = tb.ghost = 0; r.msgs = []; botsim.onBomb(r, r.players.get(1), h.pts[0].x, h.pts[0].y);
+  h.safe = h.ghost = tb.safe = tb.ghost = 0; r.msgs = []; for (const b of live(r)) if (b !== h && b.team === 'B' && Math.hypot(b.pts[0].x - h.pts[0].x, b.pts[0].y - h.pts[0].y) < 900) for (const q of b.pts) q.x += 5000;   // ย้ายบอททีม B ที่อยู่ใกล้ออกไป ไม่ให้โดนลูกหลง (เดิมเทสต์สุ่มพลาด)
+  r.players.get(1).kills = 0;   // นับเฉพาะผลของระเบิดลูกนี้ (ระหว่าง step บอทอาจชนตัวเราตายไปก่อน = ได้แต้มจริง)
+  botsim.onBomb(r, r.players.get(1), h.pts[0].x, h.pts[0].y);
   ok(!h.alive && r.players.get(1).kills === 0, '2v2 ระเบิดนักล่ากลางตาย → ผู้เล่นไม่ได้แต้มกำจัด (kills ' + r.players.get(1).kills + ')');
   ok(r.msgs.some(m => m.t === 'kill' && m.v === h.id && m.k === 1 && m.np === 1), 'ส่ง kill{np:1} ให้เครื่องผู้เล่นรู้ว่าไม่นับแต้ม');
   botsim.onBomb(r, r.players.get(1), tb.pts[0].x, tb.pts[0].y);
