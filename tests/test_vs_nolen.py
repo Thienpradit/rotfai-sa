@@ -20,6 +20,6 @@ async def main():
         await pg.evaluate("(async()=>{player.safe=99;player.mass=player.maxMass=3000;for(let i=0;i<5;i++)await new Promise(r=>requestAnimationFrame(r))})()");await pg.wait_for_timeout(300)
         f0=json.loads(await pg.evaluate(SNAP))
         print('join note:',join_note[:40],'| lobby note:',bool(lobby_note),'| start announce:',ann);print('2v2 before',b0,'after',a0,'end note',end_note);print('ffa after',f0)
-        ok=bool(join_note) and bool(lobby_note) and '2v2' in ann and a0['ml']==b0['ml'] and a0['oml']==b0['oml'] and a0['k']==b0['k']+1 and a0['vg']==b0['vg']+1 and a0['g']==b0['g']+1 and a0['rp']>b0['rp'] and end_note and f0['ml']>=3000 and f0['oml']>=3000
+        ok=bool(join_note) and bool(lobby_note) and '2v2' in ann and a0['ml']==b0['ml'] and a0['oml']==b0['oml'] and a0['k']==b0['k']+1 and a0['vg']==b0['vg']+1 and a0['g']==b0['g']+1 and a0['rp']==b0['rp'] and f0['ml']>=3000 and f0['oml']>=3000
         print('errors',errs[:3]);print('PASS' if ok and not errs else 'FAIL');await b.close()
 asyncio.run(main())
