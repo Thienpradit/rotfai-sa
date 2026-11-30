@@ -16,9 +16,10 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0d1020;font-family:'Mitr',system-ui,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,10,25,.55);z-index:10}
+.overlay{position:fixed;inset:0;bottom:auto;height:var(--vh,100%);box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;align-items:center;justify-content:center;background:rgba(8,10,25,.55);z-index:10}
+#vhProbe{position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none}
 .hidden{display:none!important}
-.panel{background:#1a1f3d;border-radius:22px;padding:18px 18px;width:min(380px,90vw);max-height:92vh;overflow-y:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);border:2px solid #2f3870}
+.panel{background:#1a1f3d;border-radius:22px;padding:18px 18px;width:min(380px,90vw);max-height:92vh;max-height:calc(var(--vh,100dvh) - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y;box-sizing:border-box;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5);border:2px solid #2f3870}
 h1{margin:0 0 2px;font-size:40px;line-height:1.15;background:linear-gradient(90deg,#ffd23f,#ff6b9a,#77ccff);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{margin:0 0 10px;font-size:28px}
 .sub{color:#aab3e6;font-size:14px;margin-bottom:12px}
@@ -91,7 +92,7 @@ body.sideL #advBar{}
 #coinEarn{color:#ffd23f;font-weight:600;margin-top:6px}
 .sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 /* หน้าต่างเลื่อน (ร้านค้า ฯลฯ): หัว + ปุ่ม ✕ ติดอยู่ด้านบนเสมอ แม้รายการยาวเต็มจอ · สูงไม่เกินจอที่เห็นจริง (dvh ไม่นับแถบ Safari) */
-#sheet .panel{max-height:92vh;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#sheet .panel{max-height:92vh;max-height:calc(var(--vh,100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #sheet .sheetHead{position:sticky;top:-18px;z-index:3;background:#1a1f3d;margin:-18px -18px 8px;padding:14px 18px 8px;border-bottom:1px solid #2f3870}
 #sheet{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}
 .sheetHead h3{margin:0;font-size:20px}
@@ -556,7 +557,9 @@ function fpsWatch(ms){if(GFX!=='auto'||state!=='play'||document.hidden||QUAL<=0)
 function setGfx(v){GFX=v;QUAL=v==='lo'?0:2;FPS.n=FPS.t=0;FPS.cd=3;resize();try{localStorage.setItem('trainGfx',v)}catch(e){}}
 const SAFE={t:0,r:0,b:0,l:0};
 function readSafe(){const e=document.getElementById('safeProbe');if(!e)return;const c=getComputedStyle(e);SAFE.t=parseFloat(c.paddingTop)||0;SAFE.r=parseFloat(c.paddingRight)||0;SAFE.b=parseFloat(c.paddingBottom)||0;SAFE.l=parseFloat(c.paddingLeft)||0}
-function resize(){DPR=Math.min(window.devicePixelRatio||1,QDPR[QUAL]);const vv=window.visualViewport;VW=Math.round(Math.max(innerWidth,vv?vv.width:0));VH=Math.round(Math.max(innerHeight,vv?vv.height:0));cv.width=VW*DPR;cv.height=VH*DPR;readSafe()}
+function resize(){DPR=Math.min(window.devicePixelRatio||1,QDPR[QUAL]);const vv=window.visualViewport;VW=Math.round(Math.max(innerWidth,vv?vv.width:0));VH=Math.round(Math.max(innerHeight,vv?vv.height:0,saVH()));cv.width=VW*DPR;cv.height=VH*DPR;cv.style.height=VH+'px';document.documentElement.style.setProperty('--vh',VH+'px');readSafe()}
+// iPhone ที่เปิดจากไอคอนหน้าจอหลัก (แถบสถานะโปร่ง): innerHeight สั้นกว่าจอจริง → ล่างจอเป็นแถบว่าง · 100vh = เต็มจอ ใช้ค่านั้นแทน
+function saVH(){try{if(!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))return 0;let e=document.getElementById('vhProbe');if(!e){e=document.createElement('div');e.id='vhProbe';document.body.appendChild(e)}const h=e.offsetHeight;return h>innerHeight&&h-innerHeight<140?h:0}catch(e){return 0}}
 addEventListener('resize',resize);resize();
 // หมุนจอ (ตั้ง↔นอน): มือถือบางรุ่นบอกขนาดจอใหม่ช้า เลยวัดซ้ำหลายครั้ง
 addEventListener('orientationchange',()=>{for(const t of[50,250,600,1000])setTimeout(resize,t)});
