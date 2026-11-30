@@ -51,6 +51,8 @@ async def main():
         for pg in P:
             tx=await pg.inner_text('#sheetBody');seen+=('คู่กับ' in tx and 'รอแอดมินกดเริ่ม' in tx)
         check(seen==5,'ทุกคนเห็นว่าคู่กับใครก่อนเริ่ม ('+str(seen)+'/5)')
+        tr=await P[0].evaluate("[document.querySelectorAll('#sheetBody .bkx:not(.q)').length,document.querySelectorAll('#sheetBody .bkx.q').length,document.querySelectorAll('#sheetBody .bkx.mine').length,!!document.querySelector('#sheetBody .bkcup')]")
+        check(tr[0]==2 and tr[1]==1 and tr[3],'แผนผังสายแข่ง: รอบ 1 สองกล่อง (นัด + บาย) + รอบชิงรอผู้ชนะ + 🏆 '+str(tr))
         check(await A.is_visible('#bkStart') and await A.is_visible('#bkRe'),'แอดมินมีปุ่ม ▶ เริ่ม / 🔄 จับคู่ใหม่')
         await A.click('#bkStart');await A.wait_for_function("CUPST.bk.phase==='round'")
         bk=await A.evaluate("CUPST.bk");r1=bk['rounds'][0];check(len(r1)==2 and r1[1]['st']=='bye','รอบ 1: 1 นัด + 1 บาย')
@@ -62,13 +64,16 @@ async def main():
         tm=await M[0].evaluate("[...NET.players.values()].filter(p=>!p.spec).map(p=>p.team+':'+p.name).sort()");check(len(tm)==4,'ห้องนัดมีคนจริง 4 คน ชื่อพนักงาน '+str(tm))
         nb=await M[0].evaluate("worms.filter(w=>w.isBot).length");check(nb==0,'ไม่มีบอท/นักล่ากลาง (ทีมครบ)')
         # คนได้บายกด 👁 ดูนัด
-        await Y[0].wait_for_function("document.querySelector('#sheetBody button[data-w]')",timeout=5000);await Y[0].click('#sheetBody button[data-w]')
+        await Y[0].wait_for_function("document.querySelector('#sheetBody [data-w]')",timeout=5000);await Y[0].click('#sheetBody [data-w]')
         await Y[0].wait_for_function("NET&&NET.spec&&state==='play'&&SPEC.on&&!!specFix()",timeout=10000);check(True,'คนได้บายกด 👁 ดูนัดที่กำลังแข่ง (เปลี่ยนคนได้)')
         await Y[0].click('#specR')
         # จบนัด → กลับหน้าสายแข่ง → รอบชิง
         for pg in M: await pg.wait_for_function("NET&&NET.phase==='done'",timeout=30000)
         tt=await M[0].inner_text('#sheetBody');check('กลับไปสายแข่ง' in tt,'จบนัด → หน้าสรุปผล + ปุ่มกลับสายแข่ง')
         await A.wait_for_function("CUPST.bk.phase==='between'",timeout=10000);check(True,'ทุกนัดจบ → รอแอดมินกดรอบต่อไป')
+        await A.evaluate("openSheet('🤝 สายแข่ง 2v2',renderBk);0");await A.wait_for_timeout(300)
+        tr=await A.evaluate("[document.querySelectorAll('#sheetBody .bkx:not(.q)').length,document.querySelectorAll('#sheetBody .bkx .win').length]")
+        check(tr[0]==3 and tr[1]>=1,'จบรอบ 1 → ผู้ชนะขึ้นไปเป็นคู่รอบชิงในแผนผัง '+str(tr))
         for pg in M+Y: await pg.evaluate("if(NET){netLeave(true);toMenu()}openSheet('🤝 สายแข่ง 2v2',renderBk);0")
         await A.evaluate("openSheet('🤝 สายแข่ง 2v2',renderBk);0");await A.wait_for_timeout(300);await A.click('#bkStart')
         await A.wait_for_function("CUPST.bk.phase==='round'&&CUPST.bk.cur===1")

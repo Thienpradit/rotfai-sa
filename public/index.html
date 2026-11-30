@@ -327,6 +327,17 @@ input.locked{opacity:.75;border-color:#7cfc9a}
 .cupadm{border:1px dashed #ffd23f;border-radius:10px;padding:6px 8px;margin-top:8px}.cupadm b{color:#ffd23f;font-size:12px}
 .bkchips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.bkchips span{background:#232c66;border-radius:10px;padding:3px 8px;font-size:13px}.bkchips span.me{background:#ffd23f;color:#3a2200}.bkchips span.off{opacity:.5}
 .bkm{background:#151b44;border:1px solid #2c3672;border-radius:12px;padding:7px 9px;margin:5px 0;font-size:13.5px;text-align:left}.bkm.me{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f inset}.bkm .vs{color:#8891c4;margin:0 4px}.bkm .w{color:#7cfc9a}.bkm .l{opacity:.45;text-decoration:line-through}.bkm .st{float:right;font-size:12px;color:#c5cbef}.bkm button{float:right;margin-left:6px;border:0;border-radius:8px;background:#4da3ff;color:#fff;font:inherit;font-size:12px;padding:3px 8px;cursor:pointer}
+.bktw{overflow-x:auto;overflow-y:hidden;margin:8px -6px 0;padding:0 6px 6px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.bkt{position:relative;margin:0 auto}.bkt svg{position:absolute;left:0;top:0}
+.bkx{position:absolute;box-sizing:border-box;background:#0f1432;border:1.5px solid #2c3672;border-radius:10px;overflow:hidden;font-size:12.5px;line-height:1.28;text-align:center;color:#fff}
+.bkx.mine{border-color:#ffd23f;box-shadow:0 0 10px rgba(255,210,63,.45)}.bkx.live{border-color:#7cfc9a}.bkx.mine.live{border-color:#ffd23f}.bkx.tap{cursor:pointer}
+.bkx .a{background:rgba(255,94,94,.2);border-bottom:1px solid #2c3672;padding:2px 3px;height:46px;box-sizing:border-box;overflow:hidden}.bkx .b{background:rgba(77,163,255,.2);padding:2px 3px;height:46px;box-sizing:border-box;overflow:hidden}
+.bkx small{display:block;font-size:9.5px;font-weight:600}.bkx .a small{color:#ff8f8f}.bkx .b small{color:#8cc4ff}.bkx span{white-space:nowrap}.bkx .me{color:#ffd23f;font-weight:600}
+.bkx .win{box-shadow:inset 0 0 0 2px #7cfc9a}.bkx .win small{color:#7cfc9a}.bkx .lose{opacity:.35;text-decoration:line-through}
+.bkx .ft{font-size:9.5px;color:#c5cbef;line-height:14px;background:#0a0e24}.bkx.tap .ft{color:#ffd23f;font-weight:600}.bkx .bye{color:#9aa3d6;font-size:10.5px;padding:8px 2px}
+.bkx.q{color:#6f79b5;font-size:10.5px;display:grid;place-items:center;line-height:1.2;border-style:dashed}
+.bkrl{position:absolute;left:0;width:18px;font-size:11px;color:#8891c4;font-weight:600;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center}.bkrl.on{color:#ffd23f}
+.bkcup{position:absolute;width:180px;text-align:center;color:#ffd23f;line-height:1.2}.bkcup span{font-size:32px;display:block;line-height:1}.bkcup b{font-size:13px;display:block}.bkcup i{font-style:normal;font-size:13px;color:#fff;display:block}
+#sheet.bkwide .panel{width:min(940px,96vw)}
 .bkr{font-weight:600;color:#ffd23f;margin:10px 0 2px;text-align:left}.bkchamp{font-size:20px;color:#ffd23f;margin:8px 0;font-family:Chonburi,Mitr,serif}
 .cupname{font-size:26px;font-weight:700;color:#ffd23f;margin:8px 0;word-break:break-all}
 .cuprk{display:flex;justify-content:space-between;padding:5px 8px;border-radius:9px;margin:3px 0;background:#151b44;font-size:14px}.cuprk.me{background:#3a3000;border:1px solid #ffd23f}
@@ -2950,7 +2961,7 @@ $('guestReg').onclick=$('guestReg2').onclick=()=>{acctTab='register';openAccount
 //  sheets: shop, missions, achievements, compare, online
 // =====================================================================
 let sheetRender=null;
-function openSheet(title,fn){sheetRender=fn;$('sheet').classList.remove('lux');$('sheetTitle').textContent=title;fn($('sheetBody'));$('sheet').classList.remove('hidden');const pn=$('sheet').querySelector('.panel');if(pn)pn.scrollTop=0}
+function openSheet(title,fn){sheetRender=fn;$('sheet').classList.remove('lux');if(fn!==renderBk)$('sheet').classList.remove('bkwide');$('sheetTitle').textContent=title;fn($('sheetBody'));$('sheet').classList.remove('hidden');const pn=$('sheet').querySelector('.panel');if(pn)pn.scrollTop=0}
 function refreshSheet(){if(sheetRender&&!$('sheet').classList.contains('hidden'))sheetRender($('sheetBody'))}
 $('sheetClose').onclick=()=>{$('sheet').classList.add('hidden');if(NET&&(state==='lobby'||NET.cup==='ffa'&&!NET.spec&&!player))netLeave();showBest();renderSkins()};
 let shopTab='deal';
@@ -3402,7 +3413,7 @@ function cupGoMatch(code){$('sheet').classList.add('hidden');$('over').classList
 function cupWatchMatch(code){$('sheet').classList.add('hidden');netConnect(code,'','vs',{spec:1,name:CUP_NAME||playerName()})}
 // ----- หน้าสายแข่ง 2v2 -----
 function renderBk(b){
-  const S=CUPST,B=S&&S.bk;if(!B||!B.open){b.innerHTML='<div class="help">สายแข่ง 2v2 ยังไม่เปิด</div><button class="btn alt" id="bkBack">‹ กลับ</button>';b.querySelector('#bkBack').onclick=()=>openSheet('🏆 ห้องแข่งขัน',renderCup);return}
+  const S=CUPST,B=S&&S.bk;$('sheet').classList.toggle('bkwide',!!(B&&B.open&&B.phase!=='gather'));if(!B||!B.open){b.innerHTML='<div class="help">สายแข่ง 2v2 ยังไม่เปิด</div><button class="btn alt" id="bkBack">‹ กลับ</button>';b.querySelector('#bkBack').onclick=()=>openSheet('🏆 ห้องแข่งขัน',renderCup);return}
   const adm=S.admin,nm=new Map(B.members.map(x=>[x.mid,x.name])),me=B.you;
   const team=tid=>B.teams.find(t=>t.tid===tid),myT=me?B.teams.find(t=>t.m.includes(me)):null;   // me=0 (ไม่ได้เข้าร่วม) ห้ามจับกับช่องบอท (0)
   const tn=tid=>{const t=team(tid);return t?t.m.map(x=>x?escH(nm.get(x)||'?'):'🤖 บอท').join(' + '):'?'};
@@ -3423,13 +3434,7 @@ function renderBk(b){
       if(B.phase!=='paired'&&mm&&mm.w&&mm.w!==myT.tid)h+=`<div class="cst" style="margin:2px 0 0">ตกรอบแล้ว 😢 ดูคู่อื่นแข่งต่อได้ กด 👁</div>`;
       h+='</div>'}
     if(B.phase==='paired')h+=`<div class="help" style="margin:6px 0 0;font-size:14px">🎲 จับคู่แล้ว! รอแอดมินกดเริ่มการแข่งขัน</div>`;
-    const N=B.rounds.length;
-    B.rounds.forEach((r,ri)=>{const fin=r.length===1&&ri===N-1&&(B.phase==='done'||ri===B.cur);
-      h+=`<div class="bkr">${fin?'🏆 รอบชิงชนะเลิศ':'รอบที่ '+(ri+1)}${ri===B.cur&&B.phase==='round'?' · กำลังแข่ง':''}</div>`;
-      for(const x of r){const mine=myT&&(x.a===myT.tid||x.b===myT.tid),cls=t=>x.w?(x.w===t?'w':'l'):'';
-        const st=x.st==='bye'?'บาย':x.st==='done'?'✅ ทีม '+x.w+' ชนะ':x.st==='play'?'⚔️ กำลังแข่ง':x.st==='ready'?'⏳ รอเข้าห้อง':'';
-        const watch=(x.st==='play'||x.st==='ready')&&!mine?`<button data-w="${x.code}">👁 ดู</button>`:'';
-        h+=`<div class="bkm${mine?' me':''}">${watch}<span class="st">${st}</span><span class="${cls(x.a)}">${tl(x.a)}</span>${x.b?`<span class="vs">vs</span><span class="${cls(x.b)}">${tl(x.b)}</span>`:' <span class="vs">— ได้บาย</span>'}</div>`}});
+    h+=bkTreeHTML(B,nm,myT,Math.max(300,(b.clientWidth||340)));
     if(adm){h+=`<div class="cupadm"><b>🛡️ แอดมิน</b>`;
       if(B.phase==='paired')h+=`<button class="btn cup" id="bkStart">▶ เริ่มการแข่งขัน</button><button class="btn alt" id="bkRe">🔄 จับคู่ใหม่</button><button class="btn alt" id="bkUn">‹ ยกเลิกจับคู่ (ให้คนเข้าเพิ่มได้)</button>`;
       else if(B.phase==='between')h+=`<button class="btn cup" id="bkStart">▶ เริ่มรอบต่อไป</button>`;
@@ -3442,9 +3447,35 @@ function renderBk(b){
   on('bkLeave',()=>cupSend({t:'bkLeave'}));on('bkPair',()=>cupSend({t:'bkPair'}));on('bkRe',()=>cupSend({t:'bkPair'}));on('bkUn',()=>cupSend({t:'bkUnpair'}));on('bkStart',()=>cupSend({t:'bkStart'}));
   on('bkBack',()=>openSheet('🏆 ห้องแข่งขัน',renderCup));
   on('bkGoMine',e=>cupGoMatch(b.querySelector('#bkGoMine').dataset.c));
-  b.querySelectorAll('button[data-w]').forEach(x=>x.onclick=()=>cupWatchMatch(x.dataset.w));
+  b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>cupWatchMatch(x.dataset.w));b.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>cupGoMatch(x.dataset.go));
+  {const tw=b.querySelector('.bktw'),mine=tw&&tw.querySelector('.bkx.mine');if(tw&&mine)tw.scrollLeft=Math.max(0,mine.offsetLeft-tw.clientWidth/2+mine.offsetWidth/2)}
   b.querySelectorAll('a[data-k]').forEach(x=>x.onclick=()=>cupSend({t:'bkKick',mid:+x.dataset.k}));
 }
+// ===== แผนผังสายแข่ง จากล่างขึ้นบน (เจ้าของเลือก 30 พ.ย. 21:46): รอบที่ 1 ล่างสุด (ชื่อครบทุกคน แดงบน/น้ำเงินล่าง) → ผู้ชนะไต่ขึ้นทีละรอบ → 🏆 แชมป์บนสุด =====
+// ทุกคนเห็นหน้านี้ตอนแอดมินกดจับคู่ · จบรอบแล้วผู้ชนะขึ้นไปเป็นคู่ในแถวถัดไป (ช่วงรอแอดมินกดเริ่ม = แสดงคู่ล่วงหน้าจากผู้ชนะ) · แคบเกินจอ = เลื่อนซ้ายขวา
+function bkTreeHTML(B,nm,myT,W0){
+  const R=B.rounds.map(r=>r.slice());if(!R.length)return'';
+  if(B.phase==='between'){const win=R[B.cur].map(x=>x.w),nx=[];for(let i=0;i<win.length;i+=2)nx.push({a:win[i],b:win[i+1]||null,w:win[i+1]?null:win[i],st:win[i+1]?'wait':'bye',code:null});R.push(nx)}   // คู่รอบถัดไป (ยังไม่เริ่ม)
+  const sizes=[R[0].length];while(sizes[sizes.length-1]>1)sizes.push(Math.ceil(sizes[sizes.length-1]/2));
+  const rows=sizes.length,L=22,n0=sizes[0],gw=Math.max(98,(W0-L)/n0),W=Math.ceil(L+gw*n0),bw=Math.min(gw-8,128),HK=112,HQ=40,gap=26,TOP=B.champ?92:66;
+  const hOf=k=>R[k]?HK:HQ,ys=[];let yy=TOP;for(let k=rows-1;k>=0;k--){ys[k]=yy;yy+=hOf(k)+gap}const H=yy-gap+4;
+  const team=tid=>B.teams.find(t=>t.tid===tid),nmOf=x=>x?escH(nm.get(x)||'?'):'🤖 บอท',me=B.you;
+  const half=(tid,cls,x)=>{const t=team(tid),st=x.w?(x.w===tid?' win':' lose'):'';return`<div class="${cls}${st}"><small>${cls==='a'?'🔴':'🔵'} ทีม ${tid}${x.w===tid&&x.b?' ✓':''}</small>${t?t.m.map(m=>`<span class="${m&&m===me?'me':''}">${nmOf(m)}${m&&m===me?' ⭐':''}</span>`).join('<br>'):'?'}</div>`};
+  const cx=[];cx[0]=Array.from({length:n0},(_,i)=>L+gw*i+gw/2);for(let k=1;k<rows;k++)cx[k]=Array.from({length:sizes[k]},(_,i)=>{const a=cx[k-1][2*i],b=cx[k-1][2*i+1]??a;return(a+b)/2});
+  const RN=k=>k===rows-1?(rows>1?'รอบชิง':'นัดชิง'):k===rows-2&&rows>2?'รอบรอง':'รอบที่ '+(k+1);
+  let html='',svg='';
+  for(let k=0;k<rows;k++){html+=`<div class="bkrl${B.phase==='round'&&k===B.cur?' on':''}" style="top:${ys[k]}px;height:${hOf(k)}px">${RN(k)}</div>`;
+    for(let i=0;i<sizes[k];i++){const c=cx[k][i],x=R[k]&&R[k][i],top=ys[k];
+      if(x){const mine=!!(myT&&(x.a===myT.tid||x.b===myT.tid)),live=x.st==='ready'||x.st==='play',inIt=NET&&NET.room===x.code&&!NET.spec;
+        const ft=x.st==='bye'?'':x.st==='done'?'✅ จบแล้ว':x.st==='play'?(mine?(inIt?'⚔️ กำลังแข่ง':'▶ เข้านัดของคุณ'):'⚔️ กำลังแข่ง · 👁 ดู'):x.st==='ready'?(mine&&!inIt?'▶ เข้านัดของคุณ':'⏳ รอเข้าห้อง'):'⏳ รอเริ่ม';
+        const act=live&&x.code?(mine?(inIt?'':` data-go="${x.code}"`):` data-w="${x.code}"`):'';
+        html+=`<div class="bkx${mine?' mine':''}${live?' live':''}${act?' tap':''}"${act} style="left:${c-bw/2}px;top:${top}px;width:${bw}px;height:${HK-4}px">${half(x.a,'a',x)}${x.b?half(x.b,'b',x):'<div class="bye">ได้บาย<br>ผ่านเข้ารอบถัดไป</div>'}${ft?`<div class="ft">${ft}</div>`:''}</div>`}
+      else html+=`<div class="bkx q" style="left:${c-Math.min(bw,96)/2}px;top:${top}px;width:${Math.min(bw,96)}px;height:${HQ-4}px">ผู้ชนะ<br>vs ผู้ชนะ</div>`;
+      if(k>0){const a=cx[k-1][2*i],b2=cx[k-1][2*i+1]??a,py=ys[k-1],my=top+hOf(k)+gap/2-2;for(const px of new Set([a,b2]))svg+=`<path d="M${px} ${py} V${my} H${c} V${top+hOf(k)-4}" fill="none" stroke="#5560b5" stroke-width="2"/>`}}}
+  const tc=cx[rows-1][0],ch=B.champ&&team(B.champ);
+  html+=`<div class="bkcup" style="left:${tc-90}px;top:0"><span>🏆</span>${ch?`<b>แชมป์ · ทีม ${B.champ}</b><i>${ch.m.map(nmOf).join(' + ')}</i>`:'<b>แชมป์</b>'}</div>`;
+  svg+=`<path d="M${tc} ${ys[rows-1]} V${ys[rows-1]-10}" stroke="#ffd23f" stroke-width="2"/>`;
+  return`<div class="bktw"><div class="bkt" style="width:${W}px;height:${H}px"><svg width="${W}" height="${H}">${svg}</svg>${html}</div></div>${W>W0+30?'<div class="help" style="margin:2px 0 0;font-size:12px">◀ เลื่อนซ้ายขวาเพื่อดูทุกนัด ▶</div>':''}`}
 // นัดในสายแข่ง: รอคนเข้าห้อง (เริ่มเองเมื่อมาครบ หรือไม่เกิน 20 วิ)
 function renderBkWait(b){if(!NET)return;const ps=[...NET.players.values()].filter(p=>!p.spec);
   const col=t=>ps.filter(p=>p.team===t).map(p=>`<div>${p.id===NET.id?'⭐ ':''}${escH(p.name)}</div>`).join('')||'<div style="color:#8891c4">…</div>';
