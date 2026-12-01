@@ -18,7 +18,7 @@ if os.path.exists(U): shutil.move(U,U+'.cupbak')
 js="""const c=require('crypto'),s=c.randomBytes(16).toString('hex'),h=c.scryptSync('pass1234',s,32).toString('hex');
 require('fs').mkdirSync(require('path').dirname(process.argv[1]),{recursive:true});require('fs').writeFileSync(process.argv[1],JSON.stringify({boss9:{lname:'boss9',name:'boss9',salt:s,hash:h,rp:0,updated:1,data:{coins:0,onv:2,owned:{},st:{},ach:{}}}}))"""
 subprocess.run(['node','-e',js,U],check=True,cwd=ROOT)
-srv=subprocess.Popen(['node','server.js'],cwd=ROOT,env={**os.environ,'PORT':PORT,'ADMINS':'boss9','CUP_SECS':'90','CUP_SHRINK':'60'},stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT);time.sleep(1.8)
+srv=subprocess.Popen(['node','server.js'],cwd=ROOT,env={**os.environ,'PORT':PORT,'ADMINS':'boss9','CUP_SECS':'90'},stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT);time.sleep(1.8)
 async def main():
     r=api('/api/login',{'name':'boss9','pass':'pass1234'});t=r.get('token');check(bool(t) and r.get('admin'),'เข้าสู่ระบบบัญชีแอดมิน')
     async with async_playwright() as pw:
@@ -57,6 +57,8 @@ async def main():
         check(True,'แอดมินกดเริ่ม → ทุกคนเริ่มแข่ง')
         for pg in P: await pg.evaluate("player.ghost=0;player.safe=0;0")
         # สมชายตาย → ไม่ออกจากเกม ดูคนที่เหลือ
+        hud0=await P[1].inner_text('#cupHud');f0=await P[1].evaluate('[NET.fin,NET.ar,WR]')
+        check('⏱' not in hud0 and not f0[0] and f0[1]==f0[2],'3 คน: ไม่จับเวลา วงยังไม่หด '+str(f0))
         coins0=await P[0].evaluate("[prof.coins,prof.rp]")
         await P[0].evaluate("player.die(null);0");await P[0].wait_for_timeout(1500)
         r=await P[0].evaluate("[!!NET,state,SPEC.on,!!specFix(),document.getElementById('specBar').classList.contains('hidden')]")
@@ -64,6 +66,9 @@ async def main():
         a=await P[0].evaluate("SPEC.id");await P[0].keyboard.press('ArrowRight');b2=await P[0].evaluate("SPEC.id");check(a!=b2,'กด → เปลี่ยนคนที่ดู')
         await P[0].wait_for_timeout(500)
         hud=await P[1].inner_text('#cupHud');check('2' in hud and 'เหลือ' in hud,'HUD คนอื่น: เหลือ 2 คน '+hud.replace('\n',' '))
+        await P[1].wait_for_timeout(1200);hud=await P[1].inner_text('#cupHud');f1=await P[1].evaluate('[NET.fin,NET.ar,WR,NET.timeLeft,AR]')
+        check('⏱' in hud and f1[0]==1 and 80<f1[3]<=90,'เหลือ 2 คน → จับเวลา '+str(f1))
+        check(f1[2]*.3<=f1[1]<f1[2] and f1[2]-f1[1]<60 and abs(f1[4]-f1[1])<2,'วงหดช้า ๆ ไม่ต่ำกว่า 30% '+str(f1))
         # สมหญิงตาย → มานีชนะ
         await P[1].evaluate("player.die(null);0");await P[2].wait_for_function("document.getElementById('sheetTitle').textContent.includes('มานี')",timeout=8000)
         txt=await P[2].inner_text('#sheetBody');check('คุณคือผู้ชนะ' in txt,'มานี: คุณคือผู้ชนะ')

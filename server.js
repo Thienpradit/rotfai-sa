@@ -26,7 +26,7 @@ const PORT = process.env.PORT || 3000;
 const R2 = 2200, RF = 4370;  // รัศมีสนาม: 2v2 / free-for-all (ffa 3000→3800 เจ้าของสั่ง 11 พ.ย. · 3800→4370 (+15%, พื้นที่ ×1.32) เจ้าของสั่ง 13 พ.ย. 10:26 → ของ ×1.32 · 40 ขบวน)
 const CFG = { vs: { R: R2, food: 700, white: 40, pu: 10, max: 4 }, ffa: { R: RF, food: 2960, white: 127, pu: 34, max: 40 } };
 // 🏆 ห้องแข่งขัน (เจ้าของสั่ง 30 พ.ย.): ทุกคนสู้กัน = ไม่มีบอท · ห้องรอชนกันไม่ตาย · แอดมินกดเริ่ม · ตายแล้วไม่เกิดใหม่ (ดูคนอื่นแทน) · คนสุดท้ายที่รอดชนะ · วงหดบีบให้จบ
-const CUP_R = +process.env.CUP_R || 3000, CUP_T = +process.env.CUP_SECS || 420, CUP_SHRINK = Math.min(CUP_T, +process.env.CUP_SHRINK || 300), CUP_MIN = .15;
+const CUP_R = +process.env.CUP_R || 3000, CUP_T = +process.env.CUP_SECS || 300, CUP_MIN = +process.env.CUP_MIN || .3, CUP_SPD = +process.env.CUP_SPD || 12;   // ไม่จับเวลา · เหลือ 2 คน = จับเวลา CUP_T วิ · วงหดตามจำนวนคนที่เหลือ (ช้า CUP_SPD px/วิ) ไม่ต่ำกว่า CUP_MIN
 CFG.cup = { R: CUP_R, food: 1400, white: 70, pu: 16, max: 80 };   // ออนไลน์: โลกละ 40 คน (ขาดเติมบอท)
 const DIFFS = ['easy', 'normal', 'hard'];
 const MATCH = +process.env.MATCH_SECS || 300;   // วินาทีต่อแมตช์
@@ -90,7 +90,7 @@ const server = http.createServer((req, res) => {
 const rooms = new Map();
 let nextId = 1;
 const rnd = (a, b) => a + Math.random() * (b - a);
-const arena = room => room.cup === 'ffa' ? (room.phase === 'play' && room.timeLeft < CUP_SHRINK ? room.cfg.R * (CUP_MIN + (1 - CUP_MIN) * Math.max(0, room.timeLeft) / CUP_SHRINK) : room.cfg.R)
+const arena = room => room.cup === 'ffa' ? (room.phase === 'play' && room.ar ? room.ar : room.cfg.R)
   : !room.ffa && room.phase === 'play' && room.timeLeft < SHRINK ? room.cfg.R * (.3 + .7 * Math.max(0, room.timeLeft) / SHRINK) : room.cfg.R;
 // พลอย/เพชรขาว: กระจุกกลางสนามมากกว่าขอบ (เจ้าของขอ) · r = u^0.8 → ครึ่งในของสนามได้ ~42% ของพลอย (เดิม 25%), ขอบนอก 20% ได้ ~24% (เดิม 36%)
 const GEM_POW = 0.8;
@@ -227,7 +227,7 @@ wss.on('connection', (ws, req) => {
         if (!p || !p.rkey || p.rkey !== String(m.resume.key || '')) { send(ws, { t: 'rsfail' }); return; }
         const old = p.ws; p.ws = ws; p.dcAt = 0; room = r; me = p; if (old && old !== ws) try { old.close(4002, 'resumed'); } catch (e) {}
         me.lastT = Date.now(); RS.ok++;
-        send(ws, { t: 'welcome', resumed: 1, id: me.id, rkey: me.rkey, R: room.cfg.R, mode: room.ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: room.cup === 'ffa' ? CUP_SHRINK : SHRINK, phase: room.phase, timeLeft: room.timeLeft, players: pubPlayers(room), ...cupWel(room, me),
+        send(ws, { t: 'welcome', resumed: 1, id: me.id, rkey: me.rkey, R: room.cfg.R, mode: room.ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: SHRINK, phase: room.phase, timeLeft: room.timeLeft, ...(room.cup === 'ffa' ? { ar: Math.round(arena(room)), fin: room.fin ? 1 : 0 } : {}), players: pubPlayers(room), ...cupWel(room, me),
           foods: foodsNow(room), whites: [...room.whites.values()], pups: [...room.pups.values()], items: room.items, bots: pubBots(room), rocks: room.rocks });
         if (resetAt) send(ws, { t: 'reset', s: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)) });
         return;
@@ -263,7 +263,7 @@ wss.on('connection', (ws, req) => {
       // บัญชีที่ล็อกอิน: เซิร์ฟเวอร์จดเวลาเล่น/เกม/กำจัดที่เห็นเอง ไว้ตรวจโกงตอนแจกรางวัล (accounts.js reviewOf)
       me.aud = { sec: 0, g: 0, k0: 0, ml: 0 }; if (m.tok) tokenUser(m.tok).then(l => { if (l && me) { me.acct = l; if (isAdminName(l)) { me.admin = true; if (room && room.cup) send(ws, { t: 'cupAdm', v: 1 }); } } }).catch(() => {});
       if (!ffa && room.phase === 'lobby') room.cdAt = null;   // มีคนเข้ามาใหม่ → นับ 30 วิใหม่ให้เขา
-      send(ws, { t: 'welcome', id: me.id, rkey: me.rkey, R: room.cfg.R, mode: ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: room.cup === 'ffa' ? CUP_SHRINK : SHRINK, phase: room.phase, timeLeft: room.timeLeft, players: pubPlayers(room), ...cupWel(room, me),
+      send(ws, { t: 'welcome', id: me.id, rkey: me.rkey, R: room.cfg.R, mode: ffa ? 'ffa' : 'vs', code: room.code, diff: room.diff, shrink: SHRINK, phase: room.phase, timeLeft: room.timeLeft, ...(room.cup === 'ffa' ? { ar: Math.round(arena(room)), fin: room.fin ? 1 : 0 } : {}), players: pubPlayers(room), ...cupWel(room, me),
         foods: foodsNow(room), whites: [...room.whites.values()], pups: [...room.pups.values()], items: room.items, bots: pubBots(room), rocks: room.rocks });
       if (resetAt) send(ws, { t: 'reset', s: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)) });
       lobby(room);
@@ -405,7 +405,7 @@ function kickUnready(room) {
 // =====================================================================
 //  🏆 ห้องแข่งขัน (เจ้าของสั่ง 30 พ.ย. 2026) — แอดมิน (ชื่อใน ADMINS) เปิด/ปิดห้อง กดเริ่ม/จับคู่
 //  1) ⚔️ ทุกคนสู้กัน (EV.ffa): ห้องรอ = วิ่งเล่นได้ ชนกันไม่ตาย (ผี) → แอดมินกดเริ่ม → ตายแล้วไม่เกิดใหม่ (ดูคนที่เหลือ ◀ ▶) → คนสุดท้ายที่รอดชนะ
-//     ไม่มีบอท · วงหดในช่วง CUP_SHRINK วิสุดท้าย เหลือ 15% · ครบ CUP_T วิ = คนที่ยาวสุดในคนที่ยังรอดชนะ
+//     ไม่มีบอท · ไม่จับเวลา · วงหดช้า ๆ ตามจำนวนคนที่เหลือ (ต่ำสุด CUP_MIN) · เหลือ 2 คน = จับเวลา CUP_T วิ ครบแล้วคนยาวกว่าชนะ
 //  2) 🤝 สายแข่ง 2v2 (EV.bk): พนักงานกดเข้ามารวมกัน → แอดมินกดจับคู่ (สุ่มทีมละ 2 · คนเศษได้บอทเป็นคู่) → ทุกคนเห็นว่าคู่กับใคร
 //     → แอดมินกดเริ่ม → รอบละทุกนัดพร้อมกัน (ห้อง 2v2 แยกนัดละห้อง กติกา 2v2 เดิม ไม่มีนักล่ากลาง) → ผู้ชนะเจอกันจนได้แชมป์ · จำนวนทีมคี่ = ทีมสุดท้ายได้บาย
 //  ทั้งสองแบบ: ไม่นับเหรียญ/แรงก์/สถิติ · ชื่อที่แสดง = ชื่อพนักงานที่กรอกและยืนยันตอนเข้า (ไม่ใช่ชื่อบัญชี)
@@ -455,7 +455,7 @@ function cupMsg(ws, m, viaRoom) {
     case 'cupStart': {   // ⚔️ ทุกคนสู้กัน: เริ่มแข่ง (ต้องมีคนแข่ง ≥ 2)
       const r = EV.ffa; if (!r || r.phase !== 'wait') break; const cs = racers(r);
       if (cs.length < 2) { send(ws, { t: 'cupErr', msg: 'ต้องมีผู้เข้าแข่งอย่างน้อย 2 คน' }); break; }
-      r.phase = 'play'; r.timeLeft = CUP_T; r.order = []; r.last = null; r.items = { tgs: null, gold: null }; r.timers = { tgs: 30, gold: 50 };
+      r.phase = 'play'; r.timeLeft = CUP_T; r.ar = r.cfg.R; r.n0 = cs.length; r.fin = false; r.order = []; r.last = null; r.items = { tgs: null, gold: null }; r.timers = { tgs: 30, gold: 50 };
       const spawns = {}, n = cs.length; shuffle(cs).forEach((p, i) => { const a = i / n * Math.PI * 2; spawns[p.id] = [Math.round(Math.cos(a) * r.cfg.R * .62), Math.round(Math.sin(a) * r.cfg.R * .62), +(a + Math.PI).toFixed(2)]; p.out = false; p.kills = 0; p.maxLen = 20; });
       bcast(r, { t: 'start', spawns, timeLeft: CUP_T, players: pubPlayers(r), cup: 1 }); bcast(r, { t: 'it', items: r.items }); break; }
     case 'cupStop': if (EV.ffa && EV.ffa.phase === 'play') cupFinish(EV.ffa); break;   // แอดมินหยุดรอบนี้ → คนยาวสุดในคนที่รอดชนะ
@@ -501,7 +501,7 @@ function cupFinish(room, w) {   // จบรอบ ⚔️ ทุกคนสู�
   const rank = seq.map((p, i) => ({ id: p.id, name: p.name, kills: p.kills, len: Math.floor(p.maxLen), p: i + 1, alive: !p.out ? 1 : 0 }));
   room.last = { win: w ? w.name : null, n: cs.length, at: Date.now() };
   bcast(room, { t: 'cupEnd', win: w ? { id: w.id, name: w.name } : null, rank });
-  room.phase = 'wait'; room.timeLeft = CUP_T; room.order = []; room.items = { tgs: null, gold: null }; bcast(room, { t: 'it', items: room.items });
+  room.phase = 'wait'; room.timeLeft = CUP_T; room.ar = 0; room.fin = false; room.order = []; room.items = { tgs: null, gold: null }; bcast(room, { t: 'it', items: room.items });
   for (const p of room.players.values()) p.out = false;
   lobby(room); cupPush();
 }
@@ -527,7 +527,14 @@ setInterval(() => {
   const t0 = performance.now(), lag = SP.lastT ? Math.max(0, t0 - SP.lastT - TICK * 1000) : 0; SP.lastT = t0;
   for (const room of rooms.values()) {
     if (room.phase !== 'play' && room.phase !== 'wait') continue;   // wait = ห้องแข่งรอแอดมินกดเริ่ม (วิ่งเล่นได้ ชนกันไม่ตาย)
-    if (!room.ffa || room.cup === 'ffa' && room.phase === 'play') room.timeLeft -= TICK;
+    if (!room.ffa) room.timeLeft -= TICK;
+    if (room.cup === 'ffa' && room.phase === 'play') {   // ไม่จับเวลา จนเหลือ 2 คน → จับเวลา CUP_T วิ · วงค่อย ๆ หดตามจำนวนคนที่เหลือ
+      const al = racers(room).filter(p => !p.out).length, R = room.cfg.R;
+      if (al <= 2 && !room.fin) { room.fin = true; room.timeLeft = CUP_T; }
+      if (room.fin) room.timeLeft -= TICK;
+      const tg = R * (CUP_MIN + (1 - CUP_MIN) * Math.max(0, al - 2) / Math.max(1, (room.n0 || 2) - 2));
+      room.ar = Math.max(tg, (room.ar || R) - CUP_SPD * TICK);
+    }
     // พลอยจากการตายที่หมดเวลา → ลบทิ้ง
     if (room.exp.size) { const now = Date.now(), gone = [];
       for (const [id, t] of room.exp) if (t <= now) { room.exp.delete(id); if (room.foods.delete(id)) gone.push(id); }
@@ -547,13 +554,13 @@ setInterval(() => {
     try { botsim.step(room, TICK, bcast, dropFoods); } catch (e) { console.error('botsim error in room', room.key, e && e.stack || e); }   // บอทพังห้องเดียว ไม่ให้ล่มทั้งเซิร์ฟเวอร์
     // states
     // ส่งแบบย่อ (cz) ให้เครื่องที่รองรับ: เวลาเป็นส่วนต่างจาก T, id บอทสั้นลง (−(1e8+k) → −(k+1)) · Render ตัด permessage-deflate ทิ้ง เลยย่อเองแทน
-    const p = [], pc = [], T = Date.now(), tl = +room.timeLeft.toFixed(2), sc = teamScore(room);
+    const p = [], pc = [], T = Date.now(), tl = +room.timeLeft.toFixed(2), sc = teamScore(room), cx = room.cup === 'ffa' && room.phase === 'play' ? { ar: Math.round(room.ar), fin: room.fin ? 1 : 0 } : null;
     for (const pl of room.players.values()) if (pl.st) { const s = pl.st; p.push([pl.id, s.x, s.y, s.a, s.m, s.f, s.ts]); pc.push([pl.id, s.x, s.y, +(+s.a).toFixed(2), s.m, s.f, s.ts - T]); }
     for (const b of room.bots.values()) if (b.st && b.alive) { p.push(b.st); const r = [b.st[0] + 1e8 - 1, b.st[1], b.st[2], b.st[3], b.st[4], b.st[5], b.st[6] - T]; if (b.st.length > 7) r.push(b.st[7]); pc.push(r); }
     let sL = null, sC = null;
-    for (const pl of room.players.values()) if (pl.ws.readyState === 1) pl.ws.send(pl.cz ? (sC || (sC = JSON.stringify({ t: 's', p: pc, T, tl, sc }))) : (sL || (sL = JSON.stringify({ t: 's', p, tl, sc }))));
+    for (const pl of room.players.values()) if (pl.ws.readyState === 1) pl.ws.send(pl.cz ? (sC || (sC = JSON.stringify({ t: 's', p: pc, T, tl, sc, ...cx }))) : (sL || (sL = JSON.stringify({ t: 's', p, tl, sc, ...cx }))));
     if (!room.ffa && room.timeLeft <= 0) endMatch(room);
-    if (room.cup === 'ffa' && room.phase === 'play' && room.timeLeft <= 0) cupFinish(room);
+    if (room.cup === 'ffa' && room.phase === 'play' && room.fin && room.timeLeft <= 0) cupFinish(room);
   }
   spRec(performance.now() - t0, lag);
 }, TICK * 1000);

@@ -1471,7 +1471,7 @@ function bossDown(name,me){const e=$('bossDown'),esc=t=>String(t).replace(/[<>&]
   e.classList.remove('go');void e.offsetWidth;e.classList.add('go');$('bossWarn').classList.remove('go');if(me)sfx('coin')}
 function bossWarn(){const e=$('bossWarn');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}   // บอสโผล่: ตัวหนังสือแดงบนสุดกะพริบ 2 ที (เจ้าของสั่ง 6 พ.ย. 22:55)
 let annT=null;function announce(m){const a=$('ann');a.classList.toggle('low',state==='play'||state==='dead');a.innerHTML=iconize(String(m).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c]));a.classList.add('show');clearTimeout(annT);annT=setTimeout(()=>a.classList.remove('show'),3000)}
-function calcAR(){if(NET&&NET.cup==='ffa'){const S=NET.shrink||300;return NET.phase==='play'&&NET.timeLeft<S?WR*(.15+.85*Math.max(0,NET.timeLeft)/S):WR}
+function calcAR(){if(NET&&NET.cup==='ffa')return NET.phase==='play'&&NET.ar?NET.ar:WR;
   const tl=NET?NET.timeLeft:timeLeft;if(mode==='time'||mode==='online'){const S=mode==='online'?(NET&&NET.shrink||120):150;if(tl<S)return WR*(.3+.7*Math.max(0,tl)/S)}return WR}
 
 // =====================================================================
@@ -3501,7 +3501,7 @@ function cupUI(){const f=!!(NET&&NET.cup==='ffa');document.body.classList.toggle
 function cupHudTick(){if(!NET||NET.cup!=='ffa'){$('cupHud').classList.add('hidden');$('cupAdm').classList.add('hidden');document.body.classList.remove('cupOn');return}
   const rs=[...NET.players.values()].filter(p=>!p.spec),al=rs.filter(p=>!p.out).length,play=NET.phase==='play';
   const t=Math.max(0,Math.ceil(NET.timeLeft||0)),mm=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-  $('cupHud').innerHTML=play?`⚔️ เหลือ <b>${al}</b>/${rs.length} คน · ⏱ ${mm}<small>คนสุดท้ายที่รอดชนะ${AR<WR?' · วงกำลังหด!':''}</small>`:`🏆 ห้องแข่ง · ผู้เข้าแข่ง <b>${rs.length}</b> คน<small>ชนกันไม่ตาย · รอแอดมินกดเริ่ม</small>`;
+  $('cupHud').innerHTML=play?`⚔️ เหลือ <b>${al}</b>/${rs.length} คน${NET.fin?' · ⏱ '+mm:''}<small>${NET.fin?'2 คนสุดท้าย! หมดเวลา = คนยาวกว่าชนะ':'คนสุดท้ายที่รอดชนะ'+(AR<WR?' · วงกำลังหด':'')}</small>`:`🏆 ห้องแข่ง · ผู้เข้าแข่ง <b>${rs.length}</b> คน<small>ชนกันไม่ตาย · รอแอดมินกดเริ่ม</small>`;
   $('cupGo').classList.toggle('hidden',play);$('cupStopB').classList.toggle('hidden',!play);$('cupGo').textContent='▶ เริ่มแข่ง ('+rs.length+' คน)'}
 setInterval(()=>{if(NET&&NET.cup==='ffa')cupHudTick();if(SPEC.on)specUI()},300);
 $('cupGo').onclick=()=>netSend({t:'cupStart'});
@@ -3551,7 +3551,7 @@ function netMsg(m){
       if(NET.ffa){const n=NET;NET=null;netBye(n.ws);announce(m.msg+' — หาโลกอื่นให้แทน');netConnect('','','ffa');break}netStatus('❌ '+m.msg);break;
     case'welcome':{
       if(m.resumed&&NET.reconn&&m.id===NET.id){netResumed(m);break}
-      NET.rkey=m.rkey||null;NET.id=m.id;NET.phase=m.phase;NET.shrink=m.shrink||120;WR=AR=m.R;buildWorld(WR);NET.ffa=m.mode==='ffa';NET.cup=m.cup||null;$('coopInv').classList.toggle('hidden',!!NET.cup);if(!NET.ffa)stations=[stations[0],stations[2]];   // 2v2 เหลือ 2 สถานี อยู่ตรงข้ามกัน (เจ้าของสั่ง 12 พ.ย. 12:08)
+      NET.rkey=m.rkey||null;NET.id=m.id;NET.phase=m.phase;NET.ar=m.ar||0;NET.fin=m.fin||0;NET.shrink=m.shrink||120;WR=AR=m.R;buildWorld(WR);NET.ffa=m.mode==='ffa';NET.cup=m.cup||null;$('coopInv').classList.toggle('hidden',!!NET.cup);if(!NET.ffa)stations=[stations[0],stations[2]];   // 2v2 เหลือ 2 สถานี อยู่ตรงข้ามกัน (เจ้าของสั่ง 12 พ.ย. 12:08)
       mode=NET.ffa?'inf':'online';if(NET.ffa){NET.room=m.code;NET.diff=m.diff||'normal';loadBest();resetPlayBtn();resetItems()}
       OBST=(m.rocks||[]).map(a=>({k:'rock',x:a[0],y:a[1],r:a[2],sd:a[3]}));if(OBST.length)try{obPreload(1)}catch(e){}   // 🔴 Hard: หิน (ชน = ตาย)
       {const cm=$('coopMode'),od=NET.ffa&&OMODE[NET.diff];if(cm){cm.textContent=od?od.ic+' '+od.n:'';cm.style.borderColor=od?od.col:'';cm.classList.add('hidden')}}
@@ -3574,14 +3574,14 @@ function netMsg(m){
     case'invd':{const e=$('invMsg');if(e)e.textContent=m.wait?'⏳ ส่งคำชวนได้อีกครั้งใน '+m.wait+' วิ':m.n?'📨 ส่งคำชวนถึง '+m.n+' คนแล้ว · รอเขากดเข้าร่วม':'ตอนนี้ไม่มีใครออนไลน์ให้ชวน';break}
     case'binfo':for(const b of m.b){NET.bots.set(b.id,b);sprWarm(b.skin,b.loco,b.wag);if(b.boss){bossWarn();sfx('siren')}}break;
     case'bclr':worms=worms.filter(w=>!w.isBot);NET.bots.clear();bossActive=null;bossTimer=D().boss;break;
-    case'start':if(NET.cup==='ffa'){netPlayers(m.players);NET.phase='play';NET.timeLeft=m.timeLeft;resetItems();$('sheet').classList.add('hidden');
+    case'start':if(NET.cup==='ffa'){netPlayers(m.players);NET.phase='play';NET.timeLeft=m.timeLeft;NET.ar=0;NET.fin=0;resetItems();$('sheet').classList.add('hidden');
         if(NET.spec){specOn();announce('⚔️ เริ่มแข่งแล้ว!')}else{specOff();worms=worms.filter(w=>w.isRemote);netSpawnMe(m.spawns[NET.id]);announce('⚔️ เริ่มแข่ง! ชนตาย = ตกรอบ · คนสุดท้ายที่รอดชนะ')}
         try{audioInit();bossSfx('fanfare')}catch(e){}cupHudTick();break}
       if(NET.spec){netPlayers(m.players);NET.phase='play';NET.timeLeft=m.timeLeft;resetItems();worms=[];NET.bots.clear();state='play';$('sheet').classList.add('hidden');specOn();break}   // 👁 ดูนัด 2v2
       {netPlayers(m.players);NET.phase='play';NET.lastEnd=null;NET.soloAt=0;NET.soloSent=0;NET.cdEnd=0;NET.inLobbySent=false;NET.misSnap=(prof.daily&&prof.daily.m||[]).map(x=>x.p);NET.timeLeft=m.timeLeft;resetItems();roundCoins=0;roundRP=0;easyMiss=0;NET.vsT={A:0,B:0};NET.bots.clear();setTimeout(()=>{if(vsGame()&&!cupOn()&&state==='play')announce('⚠️ 2v2 ไม่นับความยาวเข้าสถิติ')},2600);
       worms=[];const sp=m.spawns[NET.id];netSpawnMe(sp);$('sheet').classList.add('hidden');announce('⚔️ เริ่มแข่ง! '+TEAM_NAME[NET.me.team]+' สู้ ๆ');break}
     case's':{   // แบบย่อ (cz): id บอทสั้น + เวลาเป็นส่วนต่างจาก T
-      PERF.sgap(m.T);NET.timeLeft=m.tl;NET.score=m.sc;const seen=new Set();
+      PERF.sgap(m.T);NET.timeLeft=m.tl;NET.score=m.sc;if(m.ar){NET.ar=m.ar;NET.fin=m.fin}const seen=new Set();
       for(const a of m.p){let[id,x,y,an,ms,fl,ts,hp]=a;if(m.T){if(id<0)id=id-1e8+1;ts=m.T+(ts||0)}if(id===NET.id)continue;seen.add(id);const bi=id<0?NET.bots.get(id):null;
         const info=bi||NET.players.get(id);if(!info)continue;
         let w=worms.find(o=>o.netId===id);const alive=!!(fl&4);
@@ -3620,7 +3620,7 @@ function netMsg(m){
       setTimeout(()=>openSheet('⏱ หมดเวลากดพร้อม',b=>{b.innerHTML=`<div class="help" style="font-size:15px;margin:6px 0 12px">คุณไม่ได้กด <b>✋ พร้อม</b> ก่อนหมดเวลานับถอยหลัง เลยถูกเชิญออกจากห้อง 2v2 และให้บอทเล่นแทน<br><br>อยากเล่นอีก เข้าห้อง 2v2 ใหม่ได้เลย แล้วกดพร้อมก่อนหมดเวลานะ</div><button class="btn team" id="kOk">ตกลง</button>`;b.querySelector('#kOk').onclick=()=>$('sheet').classList.add('hidden')}),120);break}
     case'left':{worms=worms.filter(o=>o.netId!==m.id);NET.players.delete(m.id);refreshSheet();break}
     case'end':netEnd(m);break;
-    case'cupEnd':{NET.phase='wait';specOff();if(NET.spec)specOn();else{player=null;worms=worms.filter(w=>w.isRemote);bb.classList.add('hidden');$('bomb').classList.add('hidden');$('horn').classList.add('hidden')}cupResult(m);cupHudTick();break}   // จบรอบ: ผู้เข้าแข่งดูผลแล้วกดตกลง = ออกจากห้อง (เจ้าของสั่ง 30 พ.ย. 21:39 ไม่ต้องเล่นต่อ) · ผู้ควบคุมอยู่ต่อ
+    case'cupEnd':{NET.phase='wait';NET.ar=0;NET.fin=0;specOff();if(NET.spec)specOn();else{player=null;worms=worms.filter(w=>w.isRemote);bb.classList.add('hidden');$('bomb').classList.add('hidden');$('horn').classList.add('hidden')}cupResult(m);cupHudTick();break}   // จบรอบ: ผู้เข้าแข่งดูผลแล้วกดตกลง = ออกจากห้อง (เจ้าของสั่ง 30 พ.ย. 21:39 ไม่ต้องเล่นต่อ) · ผู้ควบคุมอยู่ต่อ
     case'cupClosed':{const n=NET;NET=null;netBye(n.ws);worms=worms.filter(w=>!w.isRemote&&!w.isBot);specOff();toMenu();announce('🏁 แอดมินปิดห้องแข่งแล้ว');break}
     case'cupAdm':NET.admin=true;cupUI();break;
   }
