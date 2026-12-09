@@ -3388,7 +3388,8 @@ function cupAskName(title,then){
     b.querySelector('#cupEd').onclick=()=>openSheet(title,ask)};
   openSheet(title,ask)}
 // ----- หน้า 🏆 ห้องแข่งขัน -----
-$('playCup').onclick=()=>{audioInit();cupOpenWs();openSheet('🏆 ห้องแข่งขัน',renderCup)};
+const CUP_ON=false;   // ปิดห้องแข่งขันไว้ก่อน (เจ้าของสั่ง 9 ธ.ค. "เดี๋ยวจะเอาขึ้นใหม่") · เปิดคืน = true
+$('playCup').onclick=()=>{audioInit();cupOpenWs();openSheet('🏆 ห้องแข่งขัน',renderCup)};if(!CUP_ON)$('playCup').classList.add('hidden');
 function renderCup(b){
   const S=CUPST;if(!S){b.innerHTML='<div class="help">⏳ กำลังโหลดสถานะห้องแข่ง…</div>';return}
   const F=S.ffa,B=S.bk,adm=S.admin;
